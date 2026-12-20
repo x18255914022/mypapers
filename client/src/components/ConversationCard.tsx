@@ -5,6 +5,7 @@ import { formatDate, getInitials } from "@/lib/utils";
 import { ArrowRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -29,6 +30,7 @@ interface ConversationCardProps {
 }
 
 export default function ConversationCard({ convo, href, onDelete, showAvatar = true, compact = false }: ConversationCardProps) {
+	const t = useTranslations("conversationCard");
 	const [isAlertOpen, setIsAlertOpen] = useState(false);
 
 	const handleDelete = (e: React.MouseEvent) => {
@@ -65,7 +67,7 @@ export default function ConversationCard({ convo, href, onDelete, showAvatar = t
 							variant="ghost"
 							size="icon"
 							onClick={handleDelete}
-							aria-label="Delete conversation"
+							aria-label={t("deleteAria")}
 							className="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
 						>
 							<Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -75,14 +77,14 @@ export default function ConversationCard({ convo, href, onDelete, showAvatar = t
 				<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
 					<AlertDialogContent>
 						<AlertDialogHeader>
-							<AlertDialogTitle>Are you sure?</AlertDialogTitle>
+							<AlertDialogTitle>{t("title")}</AlertDialogTitle>
 							<AlertDialogDescription>
-								This action cannot be undone. This will permanently delete the conversation.
+								{t("description")}
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>
-							<AlertDialogCancel>Cancel</AlertDialogCancel>
-							<AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+							<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+							<AlertDialogAction onClick={confirmDelete}>{t("delete")}</AlertDialogAction>
 						</AlertDialogFooter>
 					</AlertDialogContent>
 				</AlertDialog>
@@ -135,14 +137,14 @@ export default function ConversationCard({ convo, href, onDelete, showAvatar = t
 			<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Are you sure?</AlertDialogTitle>
+						<AlertDialogTitle>{t("title")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							This action cannot be undone. This will permanently delete the conversation.
+							{t("description")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						<AlertDialogAction onClick={confirmDelete}>{t("delete")}</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

@@ -14,6 +14,7 @@ import { ZoteroUploadCta } from "@/components/zotero"
 import PdfUploadTracker from "@/components/PdfUploadTracker"
 import { MinimalJob } from "@/lib/schema"
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { uploadFiles, uploadFromUrlWithFallback } from "@/lib/uploadUtils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -39,10 +40,12 @@ function UrlImportDialog({
     onOpenChange: (open: boolean) => void
     onImport: (url: string) => void
 }) {
+    const t = useTranslations("uploadModal");
+    
     const [url, setUrl] = useState("");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const urlSchema = z.string().url({ message: "Please enter a valid URL." });
+    const urlSchema = z.string().url({ message: t("invalidUrl") });
 
     const handleSubmit = () => {
         const result = urlSchema.safeParse(url);
@@ -68,20 +71,20 @@ function UrlImportDialog({
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Import from URL</DialogTitle>
+                    <DialogTitle>{t("importFromUrl")}</DialogTitle>
                     <DialogDescription>
-                        Enter the URL of the PDF you want to import.
+                        {t("importDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <Input
-                        placeholder="https://arxiv.org/pdf/..."
+                        placeholder={t("urlPlaceholder")}
                         value={url}
                         onChange={e => setUrl(e.target.value)}
                         onKeyDown={e => e.key === "Enter" && handleSubmit()}
                     />
                     {errorMessage && <p className="text-red-500 text-sm">{errorMessage}</p>}
-                    <Button onClick={handleSubmit}>Import</Button>
+                    <Button onClick={handleSubmit}>{t("import")}</Button>
                 </div>
             </DialogContent>
         </Dialog>
@@ -91,6 +94,7 @@ function UrlImportDialog({
 const DEFAULT_UPLOAD_LIMIT = 10;
 
 export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_LIMIT, onUploadComplete, onUploadStart, onUrlImportStart }: UploadModalProps) {
+    const t = useTranslations("uploadModal");
     const [jobs, setJobs] = useState<MinimalJob[]>([]);
     const [isUrlDialogOpen, setIsUrlDialogOpen] = useState(false);
     const [importError, setImportError] = useState<string | null>(null);
@@ -100,7 +104,7 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
     const handleFileSelect = async (files: File[]) => {
         setImportError(null);
         if (jobs.length + files.length > UPLOAD_LIMIT) {
-            setImportError(`This would exceed the upload limit of ${UPLOAD_LIMIT} files.`);
+            setImportError(t("exceedsLimit", { limit: UPLOAD_LIMIT }));
             return;
         }
 
@@ -117,7 +121,7 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
             setJobs(prevJobs => [...prevJobs, ...newJobs]);
         } catch (error) {
             console.error("Failed to upload file", error);
-            const errorMessage = error instanceof Error ? error.message : "Failed to upload the file. Please try again.";
+            const errorMessage = error instanceof Error ? error.message : t("uploadFailed");
             setImportError(errorMessage);
         } finally {
             setIsSubmitting(false);
@@ -130,7 +134,7 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
 
     const onUrlClick = () => {
         if (jobs.length >= UPLOAD_LIMIT) {
-            setImportError(`You have reached the upload limit of ${UPLOAD_LIMIT} files.`);
+            setImportError(t("atLimit", { limit: UPLOAD_LIMIT }));
             return;
         }
         setIsUrlDialogOpen(true);
@@ -147,7 +151,7 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
         try {
             setImportError(null);
             if (jobs.length >= UPLOAD_LIMIT) {
-                setImportError(`You have reached the upload limit of ${UPLOAD_LIMIT} files.`);
+                setImportError(t("atLimit", { limit: UPLOAD_LIMIT }));
                 return;
             }
             setIsSubmitting(true);
@@ -155,7 +159,7 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
             setJobs(prevJobs => [...prevJobs, newJob]);
         } catch (error) {
             console.error("Failed to import from URL", error);
-            const errorMessage = error instanceof Error ? error.message : "Failed to import from URL. Please check the URL and try again.";
+            const errorMessage = error instanceof Error ? error.message : t("importFailed");
             setImportError(errorMessage);
         } finally {
             setIsSubmitting(false);
@@ -167,16 +171,16 @@ export function UploadModal({ open, onOpenChange, uploadLimit = DEFAULT_UPLOAD_L
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent className="max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle>Upload Papers</DialogTitle>
+                        <DialogTitle>{t("title")}</DialogTitle>
                         <DialogDescription>
-                            You can click out of this modal while your papers are uploading.
+                            {t("description")}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         {isSubmitting ? (
                             <div className="flex flex-col items-center justify-center h-64 space-y-4">
                                 <LoadingIndicator />
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Processing your papers...</p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">{t("processing")}</p>
                             </div>
                         ) : (
                             <>

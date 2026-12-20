@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
@@ -103,6 +104,7 @@ function tableDataToCsv(tableElement: HTMLTableElement): string {
 
 // Copyable table wrapper component
 export function CopyableTable({ children, className, ...props }: React.TableHTMLAttributes<HTMLTableElement> & { children?: React.ReactNode }) {
+    const t = useTranslations("markdown");
     const tableRef = useRef<HTMLTableElement>(null);
     const [copied, setCopied] = useState(false);
 
@@ -142,29 +144,29 @@ export function CopyableTable({ children, className, ...props }: React.TableHTML
                 <button
                     onClick={handleCopy}
                     className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-                    title="Copy to clipboard"
+                    title={t("copyTitle")}
                     type="button"
                 >
                     {copied ? (
                         <>
                             <Check className="h-3.5 w-3.5 text-green-500" />
-                            <span className="text-green-500">Copied</span>
+                            <span className="text-green-500">{t("copied")}</span>
                         </>
                     ) : (
                         <>
                             <Copy className="h-3.5 w-3.5" />
-                            <span>Copy</span>
+                            <span>{t("copy")}</span>
                         </>
                     )}
                 </button>
                 <button
                     onClick={handleExportCsv}
                     className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-                    title="Export as CSV"
+                    title={t("exportTitle")}
                     type="button"
                 >
                     <Download className="h-3.5 w-3.5" />
-                    <span>Export CSV</span>
+                    <span>{t("exportCsv")}</span>
                 </button>
             </div>
             {/* Table */}

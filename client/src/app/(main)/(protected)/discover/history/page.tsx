@@ -2,12 +2,14 @@
 
 import { fetchFromApi } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { DiscoverSearchHistory } from "../DiscoverHistory"
 
 export default function DiscoverHistoryPage() {
+    const t = useTranslations('discoverHistory')
     const router = useRouter()
     const [searches, setSearches] = useState<DiscoverSearchHistory[]>([])
     const [loading, setLoading] = useState(true)
@@ -39,16 +41,16 @@ export default function DiscoverHistoryPage() {
                     className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                     <ArrowLeft className="h-4 w-4" />
-                    Back to Discover
+                    {t("backToDiscover")}
                 </Link>
             </div>
 
-            <h1 className="text-xl font-semibold mb-6">Search History</h1>
+            <h1 className="text-xl font-semibold mb-6">{t("title")}</h1>
 
             {loading ? (
-                <div className="text-sm text-muted-foreground">Loading...</div>
+                <div className="text-sm text-muted-foreground">{t("loading")}</div>
             ) : searches.length === 0 ? (
-                <div className="text-sm text-muted-foreground">No searches yet.</div>
+                <div className="text-sm text-muted-foreground">{t("empty")}</div>
             ) : (
                 <div className="space-y-1">
                     {searches.map((search) => (
@@ -67,9 +69,9 @@ export default function DiscoverHistoryPage() {
                                       })
                                     : ""}
                                 {" · "}
-                                {search.subqueries?.length || 0} subqueries
+                                {t("subqueries", { count: search.subqueries?.length || 0 })}
                                 {" · "}
-                                {Object.values(search.results || {}).flat().length} results
+                                {t("results", { count: Object.values(search.results || {}).flat().length })}
                             </div>
                         </button>
                     ))}

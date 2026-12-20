@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +17,7 @@ interface TagSelectorProps {
 }
 
 export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
+    const t = useTranslations("tagSelector");
     const [tags, setTags] = useState<PaperTag[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
@@ -28,7 +30,7 @@ export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
                 setTags(allTags);
             } catch (error) {
                 console.error("Failed to fetch tags", error);
-                toast.error("Failed to load tags.");
+                toast.error(t("loadFailed"));
             }
         };
         getTags();
@@ -62,7 +64,7 @@ export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
             toast.success(`Tag "${newTag.name}" created.`);
         } catch (error) {
             console.error("Failed to create tag", error);
-            toast.error("Failed to create tag.");
+            toast.error(t("createFailed"));
         }
     };
 
@@ -78,14 +80,14 @@ export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
             onTagsApplied();
         } catch (error) {
             console.error("Failed to apply tags", error);
-            toast.error("Failed to apply tags.");
+            toast.error(t("applyFailed"));
         }
     };
 
     return (
         <div className="p-4 space-y-4">
             <Input
-                placeholder="Filter tags..."
+                placeholder={t("filterPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -112,7 +114,7 @@ export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
             </ScrollArea>
             <div className="flex items-center space-x-2">
                 <Input
-                    placeholder="Create new tag..."
+                    placeholder={t("createPlaceholder")}
                     value={newTagName}
                     onChange={(e) => setNewTagName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleCreateTag()}
@@ -126,7 +128,7 @@ export function TagSelector({ paperIds, onTagsApplied }: TagSelectorProps) {
                 className="w-full"
                 disabled={selectedTags.size === 0}
             >
-                Apply Tags
+                {t("apply")}
             </Button>
         </div>
     );

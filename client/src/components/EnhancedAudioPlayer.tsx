@@ -7,6 +7,7 @@ import CustomCitationLink from '@/components/utils/CustomCitationLink';
 import { ChatMessageActions } from '@/components/ChatMessageActions';
 import Markdown from 'react-markdown';
 import { CopyableTable } from '@/components/AnimatedMarkdown';
+import { useTranslations } from 'next-intl';
 
 interface EnhancedAudioPlayerProps {
     audioOverview: AudioOverview;
@@ -82,6 +83,7 @@ const ReferencesSection = React.memo(function ReferencesSection({
     activeCitationKey,
     handleCitationClick,
 }: ReferencesSectionProps) {
+    const t = useTranslations('audioPlayer');
     const citationsForActions = useMemo(
         () => citations.map(c => ({ key: String(c.index), reference: c.text })),
         [citations]
@@ -99,7 +101,7 @@ const ReferencesSection = React.memo(function ReferencesSection({
     return (
         <div className="mt-4 pt-4 border-t border-gray-300 dark:border-gray-700" id="references-section">
             <div className="flex items-center justify-between">
-                <h4 className="text-sm font-semibold mb-2">References</h4>
+                <h4 className="text-sm font-semibold mb-2">{t("references")}</h4>
                 <ChatMessageActions
                     message={transcript}
                     references={{ citations: citationsForActions }}
@@ -130,6 +132,7 @@ const ReferencesSection = React.memo(function ReferencesSection({
 });
 
 export function EnhancedAudioPlayer({ audioOverview, paper_title, setExplicitSearchTerm }: EnhancedAudioPlayerProps) {
+    const t = useTranslations('audioPlayer');
     const audioRef = useRef<HTMLAudioElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
 
@@ -279,7 +282,7 @@ export function EnhancedAudioPlayer({ audioOverview, paper_title, setExplicitSea
 
                 <div className="flex-1 min-w-0">
                     <div className="text-base md:text-lg font-semibold text-secondary-foreground mb-1 truncate">
-                        {audioOverview.title || paper_title || 'Audio Overview'}
+                        {audioOverview.title || paper_title || t('defaultTitle')}
                     </div>
                     <div className="text-xs md:text-sm text-secondary-foreground">
                         {formatTime(currentTime)} / {formatTime(duration)}
@@ -323,7 +326,7 @@ export function EnhancedAudioPlayer({ audioOverview, paper_title, setExplicitSea
                     <button
                         onClick={skipBackward}
                         className="text-accent-foreground p-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-1"
-                        title="Skip back 10s"
+                        title={t("skipBack")}
                     >
                         <RotateCcw className="w-4 h-4" />
                         <span className="text-xs font-medium">10s</span>
@@ -331,7 +334,7 @@ export function EnhancedAudioPlayer({ audioOverview, paper_title, setExplicitSea
                     <button
                         onClick={skipForward}
                         className="text-accent-foreground p-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-1"
-                        title="Skip forward 10s"
+                        title={t("skipForward")}
                     >
                         <RotateCcw className="w-4 h-4 scale-x-[-1]" />
                         <span className="text-xs font-medium">10s</span>

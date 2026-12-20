@@ -11,8 +11,10 @@ import { toast } from 'sonner';
 import { fetchFromApi } from '@/lib/api';
 import { PaperData } from '@/lib/schema';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useTranslations } from 'next-intl';
 
 export function SharePaperButton() {
+    const t = useTranslations('sharePaper');
     const pathname = usePathname();
     const [paperId, setPaperId] = useState<string | null>(null);
     const [paperData, setPaperData] = useState<PaperData | null>(null);
@@ -39,7 +41,7 @@ export function SharePaperButton() {
                 const data = await fetchFromApi(`/api/paper?id=${paperId}`);
                 setPaperData(data);
             } catch {
-                toast.error("Failed to fetch paper details.");
+                toast.error(t("fetchFailed"));
             }
         };
 
@@ -57,9 +59,9 @@ export function SharePaperButton() {
                 const data = await fetchFromApi(`/api/paper?id=${paperId}`);
                 setPaperData(data);
             }
-            toast.success("Paper shared successfully!");
+            toast.success(t("shared"));
         } catch {
-            toast.error("Failed to share paper.");
+            toast.error(t("shareFailed"));
         } finally {
             setIsSharing(false);
         }
@@ -73,10 +75,10 @@ export function SharePaperButton() {
                 method: 'POST',
             });
             setPaperData(prev => prev ? { ...prev, share_id: response.share_id, is_public: response.is_public } : null);
-            toast.success("Paper is now private.");
+            toast.success(t("nowPrivate"));
         } catch (error) {
             console.error('Error unsharing paper:', error);
-            toast.error("Failed to make paper private.");
+            toast.error(t("privateFailed"));
         } finally {
             setIsSharing(false);
         }
@@ -89,7 +91,7 @@ export function SharePaperButton() {
     const triggerButton = (
         <Button variant="ghost" size="sm">
             <ShareIcon className="h-4 w-4 mr-2" />
-            Share
+            {t("share")}
         </Button>
     );
 
@@ -103,7 +105,7 @@ export function SharePaperButton() {
                 <div>
                     {paperData.is_public ? (
                         <div className="space-y-3">
-                            <p className="text-sm text-muted-foreground">This paper is currently public. Anyone with the link can view it.</p>
+                            <p className="text-sm text-muted-foreground">{t("publicNote")}</p>
                             <div className="flex items-center space-x-2">
                                 <Input
                                     readOnly
@@ -115,10 +117,10 @@ export function SharePaperButton() {
                                     size="sm"
                                     onClick={async () => {
                                         await navigator.clipboard.writeText(`${window.location.origin}/paper/share/${paperData.share_id}`);
-                                        toast.success("Link copied!");
+                                        toast.success(t("linkCopied"));
                                     }}
                                 >
-                                    Copy
+                                    {t("copy")}
                                 </Button>
                             </div>
                             <Button
@@ -128,19 +130,19 @@ export function SharePaperButton() {
                                 className="w-fit"
                             >
                                 {isSharing ? <Loader className="animate-spin mr-2 h-4 w-4" /> : <LockIcon className="mr-2 h-4 w-4" />}
-                                Make Private
+                                {t("makePrivate")}
                             </Button>
                         </div>
                     ) : (
                         <div className="space-y-3">
-                            <p className="text-sm text-muted-foreground">Make this paper public to share it with others via a unique link. All of your <b>annotations and chats</b> will be visible to anyone with the link.</p>
+                            <p className="text-sm text-muted-foreground">{t.rich("privateNote", { b: (chunks) => <b>{chunks}</b> })}</p>
                             <Button
                                 onClick={handleShare}
                                 disabled={isSharing}
                                 className="w-fit"
                             >
                                 {isSharing ? <Loader className="animate-spin mr-2 h-4 w-4" /> : <ShareIcon className="mr-2 h-4 w-4" />}
-                                Share Publicly
+                                {t("sharePublicly")}
                             </Button>
                         </div>
                     )}
@@ -157,7 +159,7 @@ export function SharePaperButton() {
                 </DrawerTrigger>
                 <DrawerContent>
                     <DrawerHeader>
-                        <DrawerTitle>Share Paper</DrawerTitle>
+                        <DrawerTitle>{t("title")}</DrawerTitle>
                     </DrawerHeader>
                     <div className="px-4 pb-4">
                         {content}

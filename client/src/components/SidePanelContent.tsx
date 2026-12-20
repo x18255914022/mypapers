@@ -831,7 +831,7 @@ export function SidePanelContent({
                                         {
                                             paperData.summary_citations && paperData.summary_citations.length > 0 && (
                                                 <div className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700" id="references-section">
-                                                    <h4 className="text-sm font-semibold mb-2">References</h4>
+                                                    <h4 className="text-sm font-semibold mb-2">{t("references")}</h4>
                                                     <ul className="list-none p-0">
                                                         {paperData.summary_citations.map((citation, index) => (
                                                             <div

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Upload, FolderPlus, Globe2 } from "lucide-react";
 import { UploadModal } from "@/components/UploadModal";
@@ -61,6 +62,7 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ onUploadComplete, onProjectCreated, onUploadStart, onUrlImportStart, isUploadBlocked, onUploadBlocked }: QuickActionsProps) {
+    const t = useTranslations("quickActions");
     const router = useRouter();
     const [isUploadModalOpen, setUploadModalOpen] = useState(false);
     const [isCreateProjectOpen, setCreateProjectOpen] = useState(false);
@@ -89,19 +91,19 @@ export function QuickActions({ onUploadComplete, onProjectCreated, onUploadStart
             if (response?.id) {
                 try {
                     await router.push(`/projects/${response.id}`);
-                    toast.success("Project created successfully!");
+                    toast.success(t("projectCreated"));
                     setCreateProjectOpen(false);
                     onProjectCreated?.();
                 } catch (navError) {
                     console.error("Navigation error:", navError);
-                    toast.error("Project created, but failed to navigate. Please try again.");
+                    toast.error(t("createdNavFailed"));
                 }
             } else {
-                toast.error("Failed to create project. Please try again.");
+                toast.error(t("createFailed"));
             }
         } catch (error) {
             console.error("Error creating project:", error);
-            toast.error("Failed to create project. Please try again.");
+            toast.error(t("createFailed"));
         }
     };
 
@@ -114,21 +116,21 @@ export function QuickActions({ onUploadComplete, onProjectCreated, onUploadStart
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
                 <QuickActionCard
                     icon={<Upload className="h-5 w-5" />}
-                    title="Upload Paper"
-                    description="Start your next study"
+                    title={t("uploadTitle")}
+                    description={t("uploadDescription")}
                     onClick={handleUploadClick}
                     variant="primary"
                 />
                 <QuickActionCard
                     icon={<FolderPlus className="h-5 w-5" />}
-                    title="New Project"
-                    description="Organize your research"
+                    title={t("newProjectTitle")}
+                    description={t("newProjectDescription")}
                     onClick={() => setCreateProjectOpen(true)}
                 />
                 <QuickActionCard
                     icon={<Globe2 className="h-5 w-5" />}
-                    title="Discover Research"
-                    description="Find relevant research from academic sources"
+                    title={t("discoverTitle")}
+                    description={t("discoverDescription")}
                     onClick={handleFindPapers}
                 />
             </div>

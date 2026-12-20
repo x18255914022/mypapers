@@ -16,6 +16,7 @@ import { fetchFromApi } from '@/lib/api';
 import { PaperData, PaperItem } from '@/lib/schema';
 import { Check, Copy, Loader, Quote } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -28,6 +29,7 @@ interface CitePaperButtonProps {
 }
 
 export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = false, variant = "ghost", iconOnly = false }: CitePaperButtonProps) {
+    const t = useTranslations('citePaper');
     const pathname = usePathname();
     const [derivedPaperId, setDerivedPaperId] = useState<string | null>(null);
     const [paperData, setPaperData] = useState<(PaperData | PaperItem)[] | null>(paper || null);
@@ -87,7 +89,7 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
                 // Wrap single paper in array
                 setPaperData([data]);
             } catch {
-                toast.error("Failed to fetch paper details.");
+                toast.error(t("fetchFailed"));
             }
         };
 
@@ -105,7 +107,7 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
     ) : (
         <Button variant={variant} size="sm" className={variant === "outline" ? "h-8 px-3 text-xs" : ""}>
             {(!minimalist || variant === "outline") && <Quote className="h-3.5 w-3.5 mr-1.5" />}
-            <span className={minimalist && variant !== "outline" ? "text-sm" : ""}>{isBibliography ? 'Bibliography' : 'Cite'}</span>
+            <span className={minimalist && variant !== "outline" ? "text-sm" : ""}>{isBibliography ? t('bibliography') : t('cite')}</span>
         </Button>
     );
 
@@ -118,10 +120,10 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
             ) : (
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Citation Style</label>
+                        <label className="text-sm font-medium">{t("citationStyle")}</label>
                         <Select value={selectedStyle} onValueChange={setSelectedStyle}>
                             <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select citation style" />
+                                <SelectValue placeholder={t("selectStyle")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {citationStyles.map((style) => (
@@ -188,12 +190,12 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
                                     {copied ? (
                                         <>
                                             <Check className="h-4 w-4 mr-2" />
-                                            Copied
+                                            {t("copied")}
                                         </>
                                     ) : (
                                         <>
                                             <Copy className="h-4 w-4 mr-2" />
-                                            Copy
+                                            {t("copy")}
                                         </>
                                     )}
                                 </Button>
@@ -213,7 +215,7 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
                 </DrawerTrigger>
                 <DrawerContent>
                     <DrawerHeader>
-                        <DrawerTitle>{isBibliography ? 'Bibliography' : 'Cite Paper'}</DrawerTitle>
+                        <DrawerTitle>{isBibliography ? t('bibliography') : t('citePaper')}</DrawerTitle>
                     </DrawerHeader>
                     <div className="px-4 pb-4">
                         {content}
@@ -230,7 +232,7 @@ export function CitePaperButton({ paper, paperId: providedPaperId, minimalist = 
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{isBibliography ? 'Bibliography' : 'Cite Paper'}</DialogTitle>
+                    <DialogTitle>{isBibliography ? t('bibliography') : t('citePaper')}</DialogTitle>
                 </DialogHeader>
                 {content}
             </DialogContent>

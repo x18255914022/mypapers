@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import {
 	Table,
@@ -49,6 +50,7 @@ export function LibraryTable({
 	onUploadClick,
 	...props
 }: LibraryTableProps) {
+	const t = useTranslations("libraryTable");
 	const selectable = selectableProp ?? (onSelectFiles ? true : false);
 	const { papers, error: papersFetchError, isLoading, mutate } = usePapers();
 	const { state: sidebarState } = useSidebar();
@@ -204,7 +206,7 @@ export function LibraryTable({
 		const failed = results.length - succeeded;
 
 		if (succeeded > 0) {
-			toast.success(`Deleted ${succeeded} paper${succeeded !== 1 ? "s" : ""}.`);
+			toast.success(t("deletedCount", { count: succeeded }));
 		}
 		if (failed > 0) {
 			const firstError = results.find(
@@ -214,8 +216,7 @@ export function LibraryTable({
 				firstError?.reason instanceof Error ? firstError.reason.message : null;
 			console.error("Failed to delete some papers:", results);
 			toast.error(
-				`Could not delete ${failed} paper${failed !== 1 ? "s" : ""}.` +
-				(reason ? ` ${reason}` : "")
+				t("deleteFailed", { count: failed }) + (reason ? ` ${reason}` : "")
 			);
 		}
 
@@ -252,7 +253,7 @@ export function LibraryTable({
 			mutate(); // Revalidate the papers list
 		} catch (error) {
 			console.error("Failed to remove tag", error);
-			toast.error("Failed to remove tag.");
+			toast.error(t("tagRemoveFailed"));
 		}
 	};
 
@@ -261,7 +262,7 @@ export function LibraryTable({
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center py-12">
-				<div className="text-muted-foreground">Loading papers...</div>
+				<div className="text-muted-foreground">{t("loading")}</div>
 			</div>
 		);
 	}
@@ -283,7 +284,7 @@ export function LibraryTable({
 			<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 				<div className="flex flex-col md:flex-row items-start md:items-center gap-4 w-full">
 					<Input
-						placeholder="Filter papers by title, authors, organizations, or tags..."
+						placeholder={t("filterPlaceholder")}
 						value={searchTerm}
 						onChange={(e) => setSearchTerm(e.target.value)}
 						className="w-full md:max-w-xl border-none dark:border-none focus-visible:ring-1 focus-visible:ring-blue-400/30 text-primary"
@@ -298,7 +299,7 @@ export function LibraryTable({
 					/>
 					{processedPapers.length !== (papers || []).length && (
 						<div className="text-sm text-muted-foreground">
-							Showing {processedPapers.length} of {(papers || []).length} papers
+							{t("showingCounts", { shown: processedPapers.length, total: (papers || []).length })}
 						</div>
 					)}
 				</div>
@@ -315,7 +316,7 @@ export function LibraryTable({
 									{selectedPapers.size > 0 && (
 										<div className="flex items-center gap-2">
 											<span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-												{selectedPapers.size} paper{selectedPapers.size !== 1 ? 's' : ''}
+												{t("selectedCount", { count: selectedPapers.size })}
 											</span>
 											<Button
 												variant="ghost"
@@ -366,7 +367,7 @@ export function LibraryTable({
 										<DropdownMenu>
 											<DropdownMenuTrigger asChild>
 												<Button variant="outline">
-													Actions <ChevronDown className="h-4 w-4 ml-2" />
+													{t("actions")} <ChevronDown className="h-4 w-4 ml-2" />
 												</Button>
 											</DropdownMenuTrigger>
 											<DropdownMenuContent>
@@ -377,7 +378,7 @@ export function LibraryTable({
 														className="text-red-500"
 													>
 														<Trash2 className="h-4 w-4 mr-2" />
-														Delete ({selectedPapers.size})
+														{t("deleteWithCount", { count: selectedPapers.size })}
 													</DropdownMenuItem>
 												)}
 											</DropdownMenuContent>
@@ -393,7 +394,7 @@ export function LibraryTable({
 			<div className="flex flex-wrap gap-2 mb-4">
 				{filters.map(filter => (
 					<Badge key={`${filter.type}-${filter.value}`} variant="secondary" className="flex items-center gap-1">
-						{filter.type}: {filter.value === NO_TAGS_FILTER_VALUE ? 'No tags' : filter.value}
+						{filter.type}: {filter.value === NO_TAGS_FILTER_VALUE ? t("noTagsShort") : filter.value}
 						<Button
 							variant="ghost"
 							size="sm"
@@ -437,8 +438,8 @@ export function LibraryTable({
 											onClick={() => requestSort('title')}
 											className="h-auto p-0 font-semibold hover:bg-transparent hover:text-primary"
 										>
-											Title
-											<ArrowUpDown className="ml-2 h-4 w-4" />
+											{t("colTitle")}
+<ArrowUpDown className="ml-2 h-4 w-4" />
 										</Button>
 									</TableHead>
 									<TableHead className="min-w-[12rem]">
@@ -446,24 +447,24 @@ export function LibraryTable({
 											variant="ghost"
 											className="h-auto p-0 font-semibold hover:bg-transparent"
 										>
-											Authors
-										</Button>
+										{t("colAuthors")}
+</Button>
 									</TableHead>
 									<TableHead className="min-w-[12rem]">
 										<Button
 											variant="ghost"
 											className="h-auto p-0 font-semibold hover:bg-transparent"
 										>
-											Organizations
-										</Button>
+										{t("colOrganizations")}
+</Button>
 									</TableHead>
 									<TableHead className="min-w-[10rem]">
 										<Button
 											variant="ghost"
 											className="h-auto p-0 font-semibold hover:bg-transparent hover:text-primary"
 										>
-											Tags
-										</Button>
+										{t("colTags")}
+</Button>
 									</TableHead>
 									<TableHead className="min-w-[8rem]">
 										<Button
@@ -471,8 +472,8 @@ export function LibraryTable({
 											onClick={() => requestSort('created_at')}
 											className="h-auto p-0 font-semibold hover:bg-transparent hover:text-primary"
 										>
-											Added
-											<ArrowUpDown className="ml-1 h-4 w-4" />
+										{t("colAdded")}
+<ArrowUpDown className="ml-1 h-4 w-4" />
 										</Button>
 									</TableHead>
 									<TableHead className="min-w-[8rem]">
@@ -481,8 +482,8 @@ export function LibraryTable({
 											onClick={() => requestSort('publish_date')}
 											className="h-auto p-0 font-semibold hover:bg-transparent hover:text-primary"
 										>
-											Published
-											<ArrowUpDown className="ml-1 h-4 w-4" />
+										{t("colPublished")}
+<ArrowUpDown className="ml-1 h-4 w-4" />
 										</Button>
 									</TableHead>
 								</TableRow>
@@ -537,12 +538,12 @@ export function LibraryTable({
 											</TableCell>
 											<TableCell className="py-4 pr-4 whitespace-normal">
 												<div className="text-sm text-muted-foreground leading-relaxed break-words hyphens-auto line-clamp-2">
-													{paper.authors?.length ? paper.authors.join(", ") : 'No authors'}
+													{paper.authors?.length ? paper.authors.join(", ") : t("noAuthors")}
 												</div>
 											</TableCell>
 											<TableCell className="py-4 pr-4 whitespace-normal">
 												<div className="text-sm text-muted-foreground leading-relaxed break-words hyphens-auto line-clamp-2">
-													{paper.institutions?.length ? paper.institutions.join(", ") : 'No organizations'}
+													{paper.institutions?.length ? paper.institutions.join(", ") : t("noOrganizations")}
 												</div>
 											</TableCell>
 											<TableCell className="py-4 pr-4">
@@ -572,7 +573,7 @@ export function LibraryTable({
 																	onClick={(e) => { e.stopPropagation(); toggleExpandedTags(paper.id); }}
 																	className="text-muted-foreground text-xs hover:underline"
 																>
-																	+ {paper.tags.length - 3} more
+																	{t("moreTags", { count: paper.tags.length - 3 })}
 																</button>
 															)}
 														</div>
@@ -587,7 +588,7 @@ export function LibraryTable({
 															}
 														}}
 													>
-														No tags
+														{t("noTagsShort")}
 													</span>
 													)}
 												</div>
@@ -616,17 +617,17 @@ export function LibraryTable({
 							) : (
 								<TableRow>
 									<TableCell colSpan={numCols} className="h-32 text-center">
-										{searchTerm || filters.length > 0 ? (
-											"No papers match your search criteria."
-										) : (
+										{searchTerm || filters.length > 0 ? (<>
+											{t("noResults")}
+										</>) : (
 											<div className="flex flex-col items-center gap-4 py-8">
 												<div className="text-muted-foreground text-center">
-													<p className="text-lg font-medium mb-2">No papers in your library yet</p>
-													<p className="text-sm">Upload your first research paper to get started. All your papers will appear here for easy access and organization.</p>
+													<p className="text-lg font-medium mb-2">{t("emptyTitle")}</p>
+													<p className="text-sm">{t("emptyDescription")}</p>
 												</div>
 												{onUploadClick && (
 													<Button variant="default" className="bg-blue-500 hover:bg-blue-600 text-white" onClick={onUploadClick}>
-														Upload Your First Paper
+														{t("uploadFirst")}
 													</Button>
 												)}
 											</div>

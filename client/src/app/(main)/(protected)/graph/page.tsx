@@ -9,6 +9,7 @@ import { Search, ArrowLeft, ArrowRight, ChevronUp, ChevronDown, ChevronRight, Sq
 import { fetchFromApi } from "@/lib/api";
 import { OpenAlexPaper, OpenAlexMatchResponse, OpenAlexResponse } from "@/lib/schema";
 import { CitationGraphSkeleton } from "./CitationGraphSkeleton";
+import { useTranslations } from "next-intl";
 
 type ViewMode = "paper" | "author";
 
@@ -25,6 +26,7 @@ interface NavigationEntry {
 }
 
 function CitationGraphContent() {
+    const t = useTranslations('graph');
     const searchParams = useSearchParams();
 
     const [doiInput, setDoiInput] = useState("");
@@ -100,7 +102,7 @@ function CitationGraphContent() {
             }
         } catch (err) {
             console.error("Failed to fetch citation graph:", err);
-            setError(err instanceof Error ? err.message : "Could not find paper. Please check the DOI and try again.");
+            setError(err instanceof Error ? err.message : t("paperNotFound"));
         } finally {
             setLoading(false);
         }
@@ -257,7 +259,7 @@ function CitationGraphContent() {
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <div className="flex items-center gap-2 text-primary">
                             <SquareLibrary className="h-5 w-5" />
-                            <span className="text-lg font-semibold">Citation Graph</span>
+                            <span className="text-lg font-semibold">{t("title")}</span>
                         </div>
 
                         {/* Search Form */}
@@ -269,12 +271,12 @@ function CitationGraphContent() {
                                         type="text"
                                         value={doiInput}
                                         onChange={(e) => setDoiInput(e.target.value)}
-                                        placeholder="Enter DOI (e.g., 10.1145/3442188.3445922)"
+                                        placeholder={t("doiPlaceholder")}
                                         className="pl-9"
                                     />
                                 </div>
                                 <Button type="submit" disabled={loading}>
-                                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+                                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("search")}
                                 </Button>
                             </div>
                         </form>
@@ -287,7 +289,7 @@ function CitationGraphContent() {
                                 <CollapsibleTrigger asChild>
                                     <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                                         <History className="h-4 w-4" />
-                                        <span>History ({historyIndex + 1} / {navigationHistory.length})</span>
+                                        <span>{t("history", { current: historyIndex + 1, total: navigationHistory.length })}</span>
                                         <ChevronRight className={`h-4 w-4 transition-transform ${historyExpanded ? "rotate-90" : ""}`} />
                                     </button>
                                 </CollapsibleTrigger>
@@ -363,9 +365,9 @@ function CitationGraphContent() {
                         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
                             <SquareLibrary className="h-8 w-8 text-primary" />
                         </div>
-                        <h2 className="text-xl font-semibold mb-2">Explore Citation Graphs</h2>
+                        <h2 className="text-xl font-semibold mb-2">{t("exploreTitle")}</h2>
                         <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                            Enter a DOI to explore a paper&apos;s citations and references. Click on any paper to navigate through the citation graph, or click an author to see their works.
+                            {t("exploreDescription")}
                         </p>
                         <Button
                             onClick={() => {
@@ -373,7 +375,7 @@ function CitationGraphContent() {
                                 fetchCitationGraph("10.1145/3442188.3445922");
                             }}
                         >
-                            Try example paper
+                            {t("tryExample")}
                             <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                     </div>
@@ -403,7 +405,7 @@ function CitationGraphContent() {
                         <div className="bg-card border rounded-xl overflow-hidden">
                             {authorData.results.length === 0 ? (
                                 <div className="p-12 text-center text-muted-foreground">
-                                    No works found for this author
+                                    {t("noAuthorWorks")}
                                 </div>
                             ) : (
                                 authorData.results.map((paper, index) => (
@@ -503,7 +505,7 @@ function CitationGraphContent() {
                                         className="flex items-center gap-1 text-blue-500 hover:underline"
                                     >
                                         <ExternalLink className="h-3 w-3" />
-                                        DOI
+                                        {t("doi")}
                                     </a>
                                 )}
                             </div>
@@ -519,7 +521,7 @@ function CitationGraphContent() {
                                             onClick={() => setAbstractExpanded(!abstractExpanded)}
                                             className="text-blue-500 hover:underline mt-1"
                                         >
-                                            {abstractExpanded ? "Show less" : "Show more"}
+                                            {abstractExpanded ? t("showLess") : t("showMore")}
                                         </button>
                                     )}
                                 </div>
@@ -536,7 +538,7 @@ function CitationGraphContent() {
                                     }`}
                             >
                                 <ChevronUp className="h-4 w-4" />
-                                Cited by ({citedByCount.toLocaleString()})
+                                {t("citedByTab")}
                             </button>
                             <button
                                 onClick={() => setActiveTab("cites")}
@@ -546,7 +548,7 @@ function CitationGraphContent() {
                                     }`}
                             >
                                 <ChevronDown className="h-4 w-4" />
-                                References ({citesCount.toLocaleString()})
+                                {t("referencesTab")}
                             </button>
                         </div>
 
@@ -554,7 +556,7 @@ function CitationGraphContent() {
                         <div className="bg-card border rounded-xl overflow-hidden">
                             {papersToShow.length === 0 ? (
                                 <div className="p-12 text-center text-muted-foreground">
-                                    No {activeTab === "cited_by" ? "citations" : "references"} found
+                                    {t(activeTab === "cited_by" ? "noCitations" : "noReferences")}
                                 </div>
                             ) : (
                                 papersToShow.map((paper, index) => (
@@ -598,9 +600,14 @@ function CitationGraphContent() {
     );
 }
 
+function GraphLoadingFallback() {
+    const t = useTranslations('graph');
+    return <div className="w-full px-4 py-6">{t("loading")}</div>;
+}
+
 export default function CitationGraphPage() {
     return (
-        <Suspense fallback={<div className="w-full px-4 py-6">Loading...</div>}>
+        <Suspense fallback={<GraphLoadingFallback />}>
             <CitationGraphContent />
         </Suspense>
     );

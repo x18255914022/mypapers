@@ -7,7 +7,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
+import { useTranslations } from "next-intl";
 import {
     HoverCard,
     HoverCardContent,
@@ -40,16 +41,16 @@ interface JobStatus {
 
 // Curated voice options - 3 distinct voices to reduce decision fatigue
 const VOICE_OPTIONS = [
-    { id: 'nova', name: 'Nova', description: 'Warm & friendly' },
-    { id: 'onyx', name: 'Onyx', description: 'Deep & authoritative' },
-    { id: 'shimmer', name: 'Shimmer', description: 'Clear & bright' },
+    { id: 'nova' },
+    { id: 'onyx' },
+    { id: 'shimmer' },
 ] as const;
 
 // Length options for audio overview
 const LENGTH_OPTIONS = [
-    { id: 'short', name: 'Short', description: '~2-3 min' },
-    { id: 'medium', name: 'Medium', description: '~5-7 min' },
-    { id: 'long', name: 'Long', description: '~10-15 min' },
+    { id: 'short' },
+    { id: 'medium' },
+    { id: 'long' },
 ] as const;
 
 type VoiceOption = typeof VOICE_OPTIONS[number]['id'];
@@ -65,45 +66,38 @@ interface AudioOverviewCreateRequestBody {
 const FOCUS_OPTIONS = [
     {
         id: 'summary',
-        name: 'Concise Summary',
-        description: 'Key points overview',
         instructions: 'Provide a concise summary of this paper, covering the main objectives, methodology, key findings, and conclusions. Make it easy to understand.'
     },
     {
         id: 'critical',
-        name: 'Critical Analysis',
-        description: 'Limitations & rebuttals',
         instructions: 'Analyze this paper critically. Identify potential weaknesses, limitations, questionable assumptions, and possible counterarguments. Be thorough but fair.'
     },
     {
         id: 'gaps',
-        name: 'Research Gaps',
-        description: 'Future directions',
         instructions: 'Identify the research gaps in this paper. What questions remain unanswered? What future work do the authors suggest? What opportunities exist for follow-up research?'
     },
     {
         id: 'novelty',
-        name: "What's Novel",
-        description: 'Key innovations',
         instructions: 'Focus on what is novel and innovative about this paper. How does it differ from prior work? What new contributions does it make to the field?'
     },
 ] as const;
 
 type FocusOption = typeof FOCUS_OPTIONS[number]['id'];
 
-const audioOverviewLoadingText = [
-    'Generating audio overview...',
-    'Creating your audio summary...',
-    'Summarizing the paper for you...',
-    'Crafting your audio overview...',
-    'Creating a sublime audio experience...',
-    'Transforming text to audio...',
-    'Converting paper to audio...',
+const AUDIO_OVERVIEW_LOADING_KEYS = [
+    'loadingGenerating',
+    'loadingCreating',
+    'loadingSummarizing',
+    'loadingCrafting',
+    'loadingSublime',
+    'loadingTransforming',
+    'loadingConverting',
 ]
 
 const DEFAULT_INSTRUCTIONS = '';
 
 export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTerm }: AudioOverviewProps) {
+    const t = useTranslations('audioOverview');
 
     const { subscription, refetch: refetchSubscription } = useSubscription();
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -113,7 +107,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
     const [selectedAudioId, setSelectedAudioId] = useState<string | null>(null);
     const [jobStatus, setJobStatus] = useState<JobStatus | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [loadingText, setLoadingText] = useState<string>(audioOverviewLoadingText[Math.floor(Math.random() * audioOverviewLoadingText.length)]);
+    const [loadingText, setLoadingText] = useState<string>(AUDIO_OVERVIEW_LOADING_KEYS[Math.floor(Math.random() * AUDIO_OVERVIEW_LOADING_KEYS.length)]);
     const [error, setError] = useState<string | null>(null);
     const [showGenerationForm, setShowGenerationForm] = useState(false);
     const [isInitialLoadDone, setIsInitialLoadDone] = useState(false);
@@ -151,7 +145,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
             interval = setInterval(() => {
                 pollJobStatus();
                 setIsLoading(true);
-                setLoadingText(audioOverviewLoadingText[Math.floor(Math.random() * audioOverviewLoadingText.length)]);
+                setLoadingText(AUDIO_OVERVIEW_LOADING_KEYS[Math.floor(Math.random() * AUDIO_OVERVIEW_LOADING_KEYS.length)]);
             }, 3500); // Poll every 3.5 seconds
         }
 
@@ -256,7 +250,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                 }
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'An error occurred');
+            setError(err instanceof Error ? err.message : t('genericError'));
         } finally {
             setIsLoading(false);
         }
@@ -291,12 +285,12 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                 });
             } else {
                 setShowGenerationForm(true);
-                throw new Error('Failed to fetch audio overview');
+                throw new Error(t('fetchFailed'));
             }
         } catch (err) {
             setShowGenerationForm(true);
             console.error('Error fetching audio overview:', err);
-            setError('Failed to fetch audio overview');
+            setError(t('fetchFailed'));
         } finally {
             setIsInitialLoadDone(true);
         }
@@ -322,7 +316,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                     isFetchingCompletedAudioRef.current = false;
                 }
             } else {
-                throw new Error('Failed to get job status');
+                throw new Error(t('jobStatusFailed'));
             }
         } catch (err) {
             console.error('Error polling job status:', err);
@@ -333,7 +327,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                 // Use a callback to get the current audioOverview value
                 setAudioOverview((current) => {
                     if (!current) {
-                        setError('Failed to get job status');
+                        setError(t('jobStatusFailed'));
                     }
                     return current;
                 });
@@ -349,7 +343,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
             return response;
         } catch (err) {
             console.error('Error fetching all audio overviews:', err);
-            setError('Failed to fetch audio overviews');
+            setError(t('fetchFailedPlural'));
             return [];
         }
     };
@@ -360,7 +354,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
             return response;
         } catch (err) {
             console.error('Error fetching audio overview by ID:', err);
-            setError('Failed to fetch audio overview');
+            setError(t('fetchFailed'));
             return null;
         }
     };
@@ -383,7 +377,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                     <FileAudio className="w-5 h-5" />
-                    Audio Overview
+                    {t("title")}
                 </h3>
 
                 {/* Previous Audio Overviews Dropdown */}
@@ -392,12 +386,12 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" size="sm" className="flex items-center gap-2">
                                 <History className="w-4 h-4" />
-                                Previous ({allAudioOverviews.length - 1})
+                                {t("previous")} ({allAudioOverviews.length - 1})
                                 <ChevronDown className="w-4 h-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-80">
-                            <DropdownMenuLabel>Select an audio overview to play</DropdownMenuLabel>
+                            <DropdownMenuLabel>{t("selectOverviewToPlay")}</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             {allAudioOverviews
                                 .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -410,7 +404,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                         <div className="flex items-center justify-between w-full">
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-sm font-medium truncate">
-                                                    {overview.title || 'Audio Overview'}
+                                                    {overview.title || t('defaultTitle')}
                                                 </div>
                                                 <div className="text-xs text-muted-foreground mt-1">
                                                     {new Date(overview.created_at).toLocaleDateString('en-US', {
@@ -446,13 +440,13 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                 <div className="py-2">
                     <div className="bg-blue-50 dark:bg-blue-950 rounded-xl p-4 max-h-[70vh] overflow-y-auto">
                         <p className="text-muted-foreground text-sm mb-4 text-center">
-                            Generate a spoken summary of this paper
+                            {t("generateIntro")}
                         </p>
 
                         {/* Summary Focus Options */}
                         <div className="mb-4">
                             <Label className="block text-sm font-medium text-foreground mb-2">
-                                Focus
+                                {t("focusLabel")}
                             </Label>
                             <div className="grid grid-cols-2 gap-2">
                                 {FOCUS_OPTIONS.map((focus) => (
@@ -462,8 +456,8 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                         onClick={() => setSelectedFocus(focus.id)}
                                         className={`px-3 py-2 text-sm border rounded-lg font-medium transition-colors flex flex-col items-start h-auto ${selectedFocus === focus.id ? 'border-blue-300 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800' : 'border-border hover:bg-accent'}`}
                                     >
-                                        <span className="font-medium text-xs">{focus.name}</span>
-                                        <span className="text-xs text-muted-foreground">{focus.description}</span>
+                                        <span className="font-medium text-xs">{t(`focus_${focus.id}_name`)}</span>
+                                        <span className="text-xs text-muted-foreground">{t(`focus_${focus.id}_desc`)}</span>
                                     </Button>
                                 ))}
                             </div>
@@ -474,7 +468,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                             {/* Length Selection */}
                             <div>
                                 <Label className="block text-sm font-medium text-foreground mb-2">
-                                    Length
+                                    {t("lengthLabel")}
                                 </Label>
                                 <div className="flex flex-col gap-1">
                                     {LENGTH_OPTIONS.map((length) => (
@@ -484,8 +478,8 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                             onClick={() => setSelectedLength(length.id)}
                                             className={`px-2 py-1.5 text-sm border rounded-lg font-medium transition-colors flex justify-between items-center ${selectedLength === length.id ? 'border-blue-300 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800' : 'border-border hover:bg-accent'}`}
                                         >
-                                            <span className="font-medium text-xs">{length.name}</span>
-                                            <span className="text-xs text-muted-foreground">{length.description}</span>
+                                            <span className="font-medium text-xs">{t(`length_${length.id}_name`)}</span>
+                                            <span className="text-xs text-muted-foreground">{t(`length_${length.id}_desc`)}</span>
                                         </Button>
                                     ))}
                                 </div>
@@ -494,7 +488,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                             {/* Voice Selection */}
                             <div>
                                 <Label className="block text-sm font-medium text-foreground mb-2">
-                                    Voice
+                                    {t("voiceLabel")}
                                 </Label>
                                 <div className="flex flex-col gap-1">
                                     {VOICE_OPTIONS.map((voice) => (
@@ -504,8 +498,8 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                             onClick={() => setSelectedVoice(voice.id)}
                                             className={`px-2 py-1.5 text-sm border rounded-lg font-medium transition-colors flex justify-between items-center ${selectedVoice === voice.id ? 'border-blue-300 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800' : 'border-border hover:bg-accent'}`}
                                         >
-                                            <span className="font-medium text-xs">{voice.name}</span>
-                                            <span className="text-xs text-muted-foreground">{voice.description}</span>
+                                            <span className="font-medium text-xs">{t(`voice_${voice.id}_name`)}</span>
+                                            <span className="text-xs text-muted-foreground">{t(`voice_${voice.id}_desc`)}</span>
                                         </Button>
                                     ))}
                                 </div>
@@ -516,12 +510,12 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                         <details className="mb-4">
                             <summary className="cursor-pointer text-sm font-medium text-foreground flex items-center gap-1">
                                 <ChevronDown className="w-4 h-4" />
-                                Custom Instructions
+                                {t("customInstructions")}
                             </summary>
                             <textarea
                                 value={additionalInstructions}
                                 onChange={(e) => setAdditionalInstructions(e.target.value)}
-                                placeholder="Add specific guidance for your audio overview"
+                                placeholder={t("guidancePlaceholder")}
                                 className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none mt-2"
                                 rows={3}
                             />
@@ -539,7 +533,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                     }}
                                     className="px-4 py-2 text-secondary-foreground border border-border rounded-lg font-medium hover:bg-accent transition-colors text-sm"
                                 >
-                                    Cancel
+                                    {t("cancel")}
                                 </button>
                             )}
                             <button
@@ -554,7 +548,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                 disabled={isLoading || isAudioOverviewAtLimit(subscription)}
                                 className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium text-sm shadow-lg hover:shadow-xl transition-all duration-200"
                             >
-                                {isLoading ? 'Creating...' : isAudioOverviewAtLimit(subscription) ? 'Limit Reached' : 'Create'}
+                                {isLoading ? t('creating') : isAudioOverviewAtLimit(subscription) ? t('limitReachedShort') : t('create')}
                             </button>
                         </div>
 
@@ -563,14 +557,14 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                             <div className="text-red-600 dark:text-red-400 text-sm mt-4 p-3 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
                                 <div className="flex items-center gap-2">
                                     <HelpCircle className="w-4 h-4" />
-                                    <span className="font-semibold">Audio Overview Limit Reached</span>
+                                    <span className="font-semibold">{t("limitReachedTitle")}</span>
                                 </div>
-                                <p className="mt-1">You&apos;ve used all your monthly audio overviews. Credits reset every Monday at 12 AM UTC.</p>
+                                <p className="mt-1">{t("limitReachedNote")}</p>
                                 <Link
                                     href="/pricing"
                                     className="text-blue-500 hover:text-blue-700 font-medium"
                                 >
-                                    Upgrade for more audio overviews →
+                                    {t("upgradeLink")}
                                 </Link>
                             </div>
                         )}
@@ -596,16 +590,16 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                             </Badge>
                         </div>
                         <p className="text-primary text-lg">
-                            {jobStatus.status === 'pending' && 'Preparing your audio overview'}
-                            {jobStatus.status === 'running' && (jobStatus.status_message || loadingText)}
-                            {jobStatus.status === 'failed' && 'Audio overview generation failed. Please try again.'}
+                            {jobStatus.status === 'pending' && t('preparing')}
+                            {jobStatus.status === 'running' && (jobStatus.status_message || t(loadingText))}
+                            {jobStatus.status === 'failed' && t('generationFailed')}
                         </p>
                         {jobStatus.status === 'failed' && (
                             <button
                                 onClick={() => setShowGenerationForm(true)}
                                 className="mt-6 bg-blue-500 text-white px-6 py-2 rounded-lg font-medium"
                             >
-                                Try Again
+                                {t("tryAgain")}
                             </button>
                         )}
                     </div>
@@ -618,21 +612,21 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                     {/* Audio Overview Credit Usage Display */}
                     {audioCreditUsage && audioCreditUsage.showWarning && (
                         <div className={`text-xs px-2 py-1 mt-4 ${audioCreditUsage.isCritical ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'} justify-between flex`}>
-                            <div className="font-semibold">{audioCreditUsage.used} audio overviews used</div>
+                            <div className="font-semibold">{t("overviewsUsed", { count: audioCreditUsage.used })}</div>
                             <div className="font-semibold">
                                 <HoverCard>
                                     <HoverCardTrigger asChild>
-                                        <span>{audioCreditUsage.remaining} remaining</span>
+                                        <span>{t("remaining", { count: audioCreditUsage.remaining })}</span>
                                     </HoverCardTrigger>
                                     <HoverCardContent side="top" className="w-48">
-                                        <p className="text-sm">Resets on {nextMonday.toLocaleDateString()}</p>
+                                        <p className="text-sm">{t("resetsOn", { date: nextMonday.toLocaleDateString() })}</p>
                                     </HoverCardContent>
                                 </HoverCard>
                                 <Link
                                     href="/pricing"
                                     className="text-blue-500 hover:text-blue-700 ml-1"
                                 >
-                                    Upgrade
+                                    {t("upgrade")}
                                 </Link>
                             </div>
                         </div>
@@ -655,7 +649,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                 className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-500 text-sm font-medium flex items-center gap-1"
                             >
                                 <Download className="w-4 h-4" />
-                                Download
+                                {t("download")}
                             </a>
                             <button
                                 onClick={() => {
@@ -670,10 +664,10 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                     ? 'text-gray-400 cursor-not-allowed'
                                     : 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-500'
                                     }`}
-                                title={isAudioOverviewAtLimit(subscription) ? 'Audio overview limit reached' : 'Create new audio overview'}
+                                title={isAudioOverviewAtLimit(subscription) ? t('limitReachedTitle') : t('createNew')}
                             >
                                 <Plus className="w-4 h-4 mr-1" />
-                                {isAudioOverviewAtLimit(subscription) ? 'Limit Reached' : 'New'}
+                                {isAudioOverviewAtLimit(subscription) ? t('limitReachedShort') : t('new')}
                             </button>
                         </div>
                     </div>

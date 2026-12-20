@@ -230,7 +230,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
             }
         } catch (error) {
             console.error("Failed to update paper", error);
-            toast.error("Failed to update paper.");
+            toast.error(t("updateFailed"));
         }
     };
 
@@ -246,7 +246,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
             setPaper(paper.id, updatedPaper);
         } catch (error) {
             console.error("Failed to remove tag", error);
-            toast.error("Failed to remove tag.");
+            toast.error(t("removeTagFailed"));
         }
     };
 

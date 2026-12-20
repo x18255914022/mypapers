@@ -32,20 +32,22 @@ interface ChatRequestBody {
     mentioned_highlight_ids?: string[];
 }
 
-const chatLoadingMessages = [
-    "Thinking about your question...",
-    "Analyzing your knowledge base...",
-    "Gathering citations...",
-    "Double-checking references...",
-    "Formulating a response...",
-    "Verifying information...",
-    "Crafting insights...",
-    "Synthesizing findings...",
+const CHAT_LOADING_KEYS = [
+    "loadingThinking",
+    "loadingAnalyzing",
+    "loadingCitations",
+    "loadingReferences",
+    "loadingFormulating",
+    "loadingVerifying",
+    "loadingInsights",
+    "loadingSynthesizing",
 ]
 
 import { ConversationView } from "@/components/ConversationView";
+import { useTranslations } from "next-intl";
 
 function UnderstandPageContent() {
+    const t = useTranslations('understand');
     const searchParams = useSearchParams();
     const { user, loading: authLoading } = useAuth();
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -65,7 +67,7 @@ function UnderstandPageContent() {
     useEffect(() => {
         if (papersError) {
             console.error("Error fetching papers:", papersError);
-            toast.error("Failed to fetch papers.");
+            toast.error(t("fetchPapersFailed"));
         }
     }, [papersError]);
 
@@ -95,9 +97,9 @@ function UnderstandPageContent() {
     useEffect(() => {
         const CHAT_CREDIT_TOAST_KEY = "chat_credit_limit_toast_shown";
         if (chatCreditLimitReached && !sessionStorage.getItem(CHAT_CREDIT_TOAST_KEY)) {
-            toast.error("Nice! You've used your chat credits for the week. Upgrade your plan to continue chatting.", {
+            toast.error(t("creditsExhausted"), {
                 action: {
-                    label: "Upgrade",
+                    label: t("upgrade"),
                     onClick: () => window.location.href = "/pricing",
                 },
             });
@@ -130,7 +132,7 @@ function UnderstandPageContent() {
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
-            toast.error("Failed to load conversation history.");
+            toast.error(t("historyLoadFailed"));
         } finally {
             setIsSessionLoading(false); // New line
         }
@@ -177,7 +179,7 @@ function UnderstandPageContent() {
             return;
         }
 
-        const currentMessage = chatLoadingMessages[currentLoadingMessageIndex];
+        const currentMessage = t(CHAT_LOADING_KEYS[currentLoadingMessageIndex]);
         let charIndex = 0;
         setDisplayedText('');
         setIsTyping(true);
@@ -200,7 +202,7 @@ function UnderstandPageContent() {
 
         const messageInterval = setInterval(() => {
             setCurrentLoadingMessageIndex((prev) =>
-                (prev + 1) % chatLoadingMessages.length
+                (prev + 1) % CHAT_LOADING_KEYS.length
             );
         }, 11000);
 
@@ -259,11 +261,11 @@ function UnderstandPageContent() {
                 window.history.pushState(null, '', `/understand?id=${currentConversationId}`);
             } catch (error) {
                 console.error('Error creating conversation:', error);
-                toast.error("Failed to start a new conversation.");
+                toast.error(t("newConversationFailed"));
                 setMessages(prev => prev.slice(0, -1));
                 setCurrentMessage(userMessage.content);
                 setIsStreaming(false);
-                setError('Failed to start a new conversation.');
+                setError(t('newConversationFailed'));
                 return;
             }
         }
@@ -384,10 +386,10 @@ function UnderstandPageContent() {
 
         } catch (error) {
             console.error('Error during streaming:', error);
-            toast.error("An error occurred while processing your request.");
+            toast.error(t("requestError"));
             setMessages(prev => prev.slice(0, -1));
             setCurrentMessage(userMessage.content);
-            setError('An error occurred while processing your request.');
+            setError(t('requestError'));
         } finally {
             setIsStreaming(false);
             setStatusMessage('');
@@ -467,8 +469,9 @@ function UnderstandPageContent() {
 
 export default function UnderstandPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
-            <UnderstandPageContent />
+        <Suspense
+            fallback={<div className="flex items-center justify-center h-full"><div className="h-8 w-8 animate-spin rounded-full border-2 border-muted-foreground" /></div>}>
+                <UnderstandPageContent />
         </Suspense>
     );
 }

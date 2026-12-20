@@ -3,6 +3,7 @@
 import { Clock, Loader2, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { AudioOverviewJob } from "@/lib/schema";
 import { formatDateTime } from "./utils/paperUtils";
+import { useTranslations } from "next-intl";
 
 interface AudioOverviewGenerationJobCardProps {
     job: AudioOverviewJob;
@@ -25,18 +26,18 @@ const getStatusIcon = (status: string) => {
     }
 };
 
-const getStatusText = (status: string) => {
+const getStatusText = (status: string, t: (k: string) => string) => {
     switch (status) {
         case 'pending':
-            return 'Queued';
+            return t('statusQueued');
         case 'running':
-            return 'Generating...';
+            return t('statusGenerating');
         case 'completed':
-            return 'Completed';
+            return t('statusCompleted');
         case 'failed':
-            return 'Failed';
+            return t('statusFailed');
         case 'cancelled':
-            return 'Cancelled';
+            return t('statusCancelled');
         default:
             return status.charAt(0).toUpperCase() + status.slice(1);
     }
@@ -60,6 +61,7 @@ const getStatusColor = (status: string) => {
 };
 
 export default function AudioOverviewGenerationJobCard({ job }: AudioOverviewGenerationJobCardProps) {
+    const t = useTranslations('audioJob');
 
     return (
         <div className="w-full rounded-lg border bg-card p-3 text-card-foreground">
@@ -69,16 +71,16 @@ export default function AudioOverviewGenerationJobCard({ job }: AudioOverviewGen
                 </div>
                 <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold mb-1">
-                        Creating Audio Overview
+                        {t("creatingTitle")}
                     </h3>
                     <p className={`text-xs font-medium mb-1 ${getStatusColor(job.status)}`}>
-                        {job.status_message || getStatusText(job.status)}
+                        {job.status_message || getStatusText(job.status, t)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                         {job.completed_at ? (
-                            <span>Completed at {formatDateTime(job.completed_at)}</span>
+                            <span>{t("completedAt", { time: formatDateTime(job.completed_at) })}</span>
                         ) : (
-                            <span>Started at {formatDateTime(job.started_at)}</span>
+                            <span>{t("startedAt", { time: formatDateTime(job.started_at) })}</span>
                         )}
                     </p>
                     {job.status === 'running' && (
@@ -87,7 +89,7 @@ export default function AudioOverviewGenerationJobCard({ job }: AudioOverviewGen
                                 <div className="bg-blue-500 h-1 rounded-full animate-pulse" style={{ width: '60%' }}></div>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1">
-                                This may take a few minutes...
+                                {t("takesMinutes")}
                             </p>
                         </div>
                     )}

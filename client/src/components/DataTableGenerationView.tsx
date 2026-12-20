@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Download, Table as TableIcon, Calculator, List, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -71,6 +72,7 @@ export default function DataTableGenerationView({
     projectId,
 }: DataTableGenerationViewProps) {
     const [highlightedPaper, setHighlightedPaper] = useState<string | null>(null);
+    const t = useTranslations("dataTableGen");
     const { darkMode } = useIsDarkMode();
 
     const { columns, rows, title } = dataTableResult;
@@ -134,7 +136,7 @@ export default function DataTableGenerationView({
             headers.join(','),
             ...rows.map(row => {
                 const paper = paperMap.get(row.paper_id);
-                const paperTitle = paper?.title || 'Unknown Paper';
+                const paperTitle = paper?.title || t('unknownPaper');
                 const values = columns.map(columnName => {
                     const cellValue = row.values?.[columnName];
                     if (!cellValue) return '';
@@ -153,7 +155,7 @@ export default function DataTableGenerationView({
         // present computed output as extracted values.
         if (computedColumns.size > 0) {
             csvRows.push('');
-            csvRows.push('"Computed columns (calculated from extracted values, not stated in papers):"');
+            csvRows.push('"' + t("computedCsvNote") + '"');
             computedColumns.forEach((spec) => {
                 const inputs = (spec.inputs ?? []).join('; ');
                 const note = `${spec.label}: ${spec.spec ?? ''}${inputs ? ` (from: ${inputs})` : ''}`;
@@ -194,10 +196,10 @@ export default function DataTableGenerationView({
                     <div className="flex gap-2">
                         <Button onClick={downloadCSV} variant="outline" size="sm">
                             <Download className="mr-2 h-4 w-4" />
-                            Download CSV
+                            {t("downloadCsv")}
                         </Button>
                         <Button onClick={onClose} variant="default" size="sm">
-                            Done
+                            {t("done")}
                         </Button>
                     </div>
                 </div>
@@ -210,7 +212,7 @@ export default function DataTableGenerationView({
                         <thead className="bg-muted/50 border-b">
                             <tr>
                                 <th className="text-left p-3 font-medium min-w-[200px] sticky left-0 bg-muted/50 z-10">
-                                    Paper
+                                    {t("paper")}
                                 </th>
                                 {columns.map((columnName) => {
                                     const computedSpec = computedColumns.get(columnName);
@@ -220,7 +222,7 @@ export default function DataTableGenerationView({
                                                 {columnName}
                                                 {listColumns.has(columnName) && (
                                                     <span
-                                                        title="List column — one cited entry per instance found in the paper. Entries are independent of other list columns: rows do not align across lists."
+                                                        title={t("listColumnTitle")}
                                                         className="inline-flex items-center px-1 py-0.5 rounded cursor-default bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300"
                                                     >
                                                         <List className="h-3.5 w-3.5" />
@@ -231,7 +233,7 @@ export default function DataTableGenerationView({
                                                         <HoverCardTrigger asChild>
                                                             <button
                                                                 type="button"
-                                                                aria-label={`Computed column${computeProvenance?.script ? ' — view the code that produced it' : ''}`}
+                                                                aria-label={t("computedBadgeAria", { suffix: computeProvenance?.script ? t("computedBadgeAriaSuffix") : "" })}
                                                                 onClick={() => computeProvenance?.script && setCodeDialogOpen(true)}
                                                                 className={`inline-flex items-center px-1 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 ${computeProvenance?.script ? 'cursor-pointer hover:bg-purple-200 dark:hover:bg-purple-900/60' : 'cursor-default'}`}
                                                             >
@@ -240,19 +242,19 @@ export default function DataTableGenerationView({
                                                         </HoverCardTrigger>
                                                         <HoverCardContent className="w-96 p-3 shadow-md bg-accent space-y-2">
                                                             <p className="text-xs font-semibold text-accent-foreground uppercase tracking-wide">
-                                                                Computed column
+                                                                {t("computedColumn")}
                                                             </p>
                                                             <p className="text-sm text-accent-foreground">
                                                                 {computedSpec.spec}
                                                             </p>
                                                             {Array.isArray(computedSpec.inputs) && computedSpec.inputs.length > 0 && (
                                                                 <p className="text-xs text-muted-foreground">
-                                                                    from: {computedSpec.inputs.join(', ')}
+                                                                    {t("fromInputs", { inputs: computedSpec.inputs.join(', ') })}
                                                                 </p>
                                                             )}
                                                             {computeProvenance?.script && (
                                                                 <p className="text-xs text-muted-foreground">
-                                                                    Click the badge to view the code that produced these values.
+                                                                    {t("clickBadgeHint")}
                                                                 </p>
                                                             )}
                                                         </HoverCardContent>
@@ -278,7 +280,7 @@ export default function DataTableGenerationView({
                                                     {paper.title}
                                                 </PaperLinkWrapper>
                                             ) : (
-                                                <span className="text-muted-foreground">Unknown Paper</span>
+                                                <span className="text-muted-foreground">{t("unknownPaper")}</span>
                                             )}
                                         </td>
                                         {columns.map((columnName) => {
@@ -373,10 +375,9 @@ export default function DataTableGenerationView({
                 <Dialog open={codeDialogOpen} onOpenChange={setCodeDialogOpen}>
                     <DialogContent className="sm:max-w-[min(64rem,95vw)] max-h-[85vh] overflow-y-auto">
                         <DialogHeader>
-                            <DialogTitle>How the computed columns were calculated</DialogTitle>
+                            <DialogTitle>{t("codeDialogTitle")}</DialogTitle>
                             <DialogDescription>
-                                This script ran in a sandbox against the extracted table values —
-                                only the columns listed as inputs. Its output filled the computed columns.
+                                {t("codeDialogDescription")}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 text-sm">
@@ -402,7 +403,7 @@ export default function DataTableGenerationView({
                             {computeProvenance.stdout && (
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">
-                                        Script output
+                                        {t("scriptOutput")}
                                     </p>
                                     <pre className="bg-muted/50 rounded-md p-3 text-xs whitespace-pre-wrap break-words">
                                         {computeProvenance.stdout}
@@ -429,7 +430,7 @@ export default function DataTableGenerationView({
                 <div className="mt-6 space-y-4">
                     <div className="border-t pt-6">
                         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                            References
+                            {t("references")}
                         </h3>
                         <ReferencePaperCards
                             citations={citations}

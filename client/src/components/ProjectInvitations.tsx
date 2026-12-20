@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -24,6 +25,7 @@ interface ProjectInvitationsProps {
 }
 
 export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }: ProjectInvitationsProps) {
+	const t = useTranslations("invitations");
 	const [open, setOpen] = useState(defaultOpen);
 	const [invitations, setInvitations] = useState<ProjectInvitation[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
@@ -44,7 +46,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 		} catch (error) {
 			console.error('Failed to fetch invitations:', error);
 			if (user) {
-				toast.error('Failed to load invitations');
+				toast.error(t('loadFailed'));
 			}
 			setInvitations([]);
 		} finally {
@@ -70,7 +72,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 			});
 
 			setAcceptedIds(prev => new Set(prev).add(invitationId));
-			toast.success("Invitation accepted!");
+			toast.success(t("acceptedToast"));
 
 			// Update the invitation status locally
 			setInvitations(prev =>
@@ -85,7 +87,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 		} catch (error) {
 			console.error('Failed to accept invitation:', error);
 			if (user) {
-				toast.error(error instanceof Error ? error.message : 'Failed to accept invitation');
+				toast.error(error instanceof Error ? error.message : t('acceptFailed'));
 			}
 		} finally {
 			setProcessingIds(prev => {
@@ -104,14 +106,14 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 				method: 'POST',
 			});
 
-			toast.success("Invitation rejected");
+			toast.success(t("rejectedToast"));
 
 			// Remove the rejected invitation from the list
 			setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
 		} catch (error) {
 			console.error('Failed to reject invitation:', error);
 			if (user) {
-				toast.error(error instanceof Error ? error.message : 'Failed to reject invitation');
+				toast.error(error instanceof Error ? error.message : t('rejectFailed'));
 			}
 		} finally {
 			setProcessingIds(prev => {
@@ -132,7 +134,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 				variant="outline"
 				className="relative"
 				onClick={() => setOpen(true)}
-				title={atProjectLimit ? "You have reached your project limit. Upgrade your plan to accept more project invitations." : undefined}
+				title={atProjectLimit ? t("limitTitle") : undefined}
 			>
 				<Mail className="mr-2 h-4 w-4" />
 				{pendingCount > 0 && (
@@ -147,13 +149,13 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
 					<DialogHeader>
-						<DialogTitle>Project Invitations</DialogTitle>
+						<DialogTitle>{t("title")}</DialogTitle>
 						<DialogDescription>
 							{atProjectLimit
-								? <>You&apos;ve reached your project limit. <Link href="/pricing" className="text-blue-600 hover:text-blue-700 underline">Upgrade your plan</Link> to accept more project invitations.</>
+								? <>{t("limitDescription")}<Link href="/pricing" className="text-blue-600 hover:text-blue-700 underline">{t("upgradeLink")}</Link>{t("limitSuffix")}</>
 								: pendingCount > 0
-									? `You have ${pendingCount} pending invitation${pendingCount === 1 ? '' : 's'}`
-									: "You have no pending invitations"}
+									? t("pendingCount", { count: pendingCount })
+									: t("noPending")}
 						</DialogDescription>
 					</DialogHeader>
 
@@ -165,7 +167,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 							) : invitations.length === 0 ? (
 							<div className="text-center py-8 text-muted-foreground">
 								<Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
-								<p>No invitations at this time</p>
+								<p>{t("empty")}</p>
 							</div>
 						) : (
 							invitations.map((invitation) => {
@@ -194,12 +196,12 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 												)}
 												{isAccepted && (
 													<Badge variant="secondary" className="bg-green-100 text-green-700">
-														Accepted
+														{t("accepted")}
 													</Badge>
 												)}
 											</div>
 											<p className="text-sm text-muted-foreground">
-												Invited by <span className="font-medium">{invitation.invited_by}</span>
+												{t("invitedBy", { name: invitation.invited_by })}
 											</p>
 											<p className="text-xs text-muted-foreground">
 												{new Date(invitation.invited_at).toLocaleDateString()}

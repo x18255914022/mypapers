@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, ChevronDown, Copy, Download, Share2 } from "lucide-react";
 import { ChartArtifact } from "@/lib/schema";
 import { ChartDisplay, ChartView, plotRows } from "@/components/ChartFigure";
@@ -21,6 +22,7 @@ export function ChartExportButtons({ artifact, view, log, display = "full", comp
     display?: ChartDisplay;
     compact?: boolean;
 }) {
+    const t = useTranslations("chartExport");
     const { darkMode } = useIsDarkMode();
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export function ChartExportButtons({ artifact, view, log, display = "full", comp
             await action();
             mark?.();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Export failed");
+            setError(err instanceof Error ? err.message : t("failed"));
         }
     };
 
@@ -68,8 +70,8 @@ export function ChartExportButtons({ artifact, view, log, display = "full", comp
                             variant="ghost"
                             size="icon"
                             className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                            title="Export chart"
-                            aria-label="Export chart"
+                            title={t("exportTitle")}
+                            aria-label={t("exportAria")}
                         >
                             {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
                         </Button>
@@ -78,10 +80,10 @@ export function ChartExportButtons({ artifact, view, log, display = "full", comp
                             variant="outline"
                             size="sm"
                             className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
-                            aria-label="Export chart"
+                            aria-label={t("exportAria")}
                         >
                             {copied ? <Check className="h-3.5 w-3.5" /> : null}
-                            {copied ? "Copied" : "Export"}
+                            {copied ? t("copied") : t("export")}
                             <ChevronDown className="h-3.5 w-3.5" />
                         </Button>
                     )}
@@ -89,11 +91,11 @@ export function ChartExportButtons({ artifact, view, log, display = "full", comp
                 <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={copy}>
                         <Copy className="mr-2 h-3.5 w-3.5" />
-                        Copy PNG
+                        {t("copyPng")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => run(() => downloadChartPng(options))}>
                         <Download className="mr-2 h-3.5 w-3.5" />
-                        Download PNG
+                        {t("downloadPng")}
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

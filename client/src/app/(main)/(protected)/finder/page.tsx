@@ -35,6 +35,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FinderIntro } from "./FinderIntro";
 import PaperPreviewPanel from "./PaperPreviewPanel";
 import PaperResultCard from "./PaperResultCard";
+import { useTranslations } from "next-intl";
 import { getOpenAlexTypeAheadAuthors, getOpenAlexTypeAheadInstitutions, OpenAlexTypeAheadAuthor, OpenAlexTypeAheadInstitution } from "./utils";
 
 interface SearchPaperRequest {
@@ -44,6 +45,7 @@ interface SearchPaperRequest {
 }
 
 function FinderPageContent() {
+    const t = useTranslations('finder');
     const searchParams = useSearchParams();
 
     const [query, setQuery] = useState("");
@@ -64,10 +66,10 @@ function FinderPageContent() {
 
     const sortLabel =
         sort === "cited_by_count:desc"
-            ? "Most cited"
+            ? t("mostCited")
             : sort === "publication_date:desc"
-                ? "Newest"
-                : "Sort";
+                ? t("newest")
+                : t("sort");
 
 
     // Check for mobile viewport
@@ -351,10 +353,10 @@ function FinderPageContent() {
     return (
         <div className="w-full px-4 py-6 space-y-6 overflow-x-hidden">
             <Alert className="max-w-2xl">
-                <AlertTitle>This feature will be deprecated</AlertTitle>
+                <AlertTitle>{t("deprecatedTitle")}</AlertTitle>
                 <AlertDescription className="space-y-2">
                     <p>
-                        Please try the new{" "}
+                        {t("deprecatedBody")}{" "}
                         <Link href="/discover" className="underline font-medium">
                             Discover
                         </Link>
@@ -365,7 +367,7 @@ function FinderPageContent() {
                         className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
                     >
                         <Mail className="h-3.5 w-3.5" />
-                        Share feedback
+                        {t("shareFeedback")}
                     </a>
                 </AlertDescription>
             </Alert>
@@ -375,7 +377,7 @@ function FinderPageContent() {
                     <div className="relative flex-1 max-w-2xl">
                         <Input
                             ref={inputRef}
-                            placeholder="Search by topic, title, keywords..."
+                            placeholder={t("searchPlaceholder")}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && handleSearch(1)}
@@ -398,7 +400,7 @@ function FinderPageContent() {
                         </PopoverTrigger>
                         <PopoverContent className="w-96 max-w-[calc(100vw-2rem)] p-4" align={isMobile ? "center" : "end"} sideOffset={isMobile ? 8 : 4}>
                             <div className="space-y-4">
-                                <h3 className="font-medium text-sm">Search Filters</h3>
+                                <h3 className="font-medium text-sm">{t("filters")}</h3>
 
                                 {/* Open Access Toggle */}
                                 <div className="flex items-center gap-2">
@@ -408,7 +410,7 @@ function FinderPageContent() {
                                         onCheckedChange={setOnlyOpenAccess}
                                     />
                                     <Label htmlFor="filter-open-access" className="text-sm">
-                                        Open Access Only
+                                        {t("openAccessOnly")}
                                     </Label>
                                 </div>
 
@@ -421,7 +423,7 @@ function FinderPageContent() {
                                         <Input
                                             id="filter-search"
                                             ref={filterInputRef}
-                                            placeholder="Search authors or institutions..."
+                                            placeholder={t("filterPlaceholder")}
                                             value={filterQuery}
                                             onChange={(e) => setFilterQuery(e.target.value)}
                                         />
@@ -433,7 +435,7 @@ function FinderPageContent() {
                                                     <div className="p-3">
                                                         <div className="flex items-center gap-2">
                                                             <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                                                            <span className="text-sm text-muted-foreground">Loading...</span>
+                                                            <span className="text-sm text-muted-foreground">{t("loading")}</span>
                                                         </div>
                                                     </div>
                                                 ) : (
@@ -523,7 +525,7 @@ function FinderPageContent() {
                                             <CheckIcon className="h-4 w-4 mb-1 text-primary" />
                                         ) : null
                                     }
-                                    Most cited
+                                    {t("mostCited")}
                                 </button>
 
                                 <button
@@ -537,7 +539,7 @@ function FinderPageContent() {
                                             <CheckIcon className="h-4 w-4 mb-1 text-primary" />
                                         ) : null
                                     }
-                                    Newest
+                                    {t("newest")}
                                 </button>
                             </div>
                         </PopoverContent>
@@ -569,7 +571,7 @@ function FinderPageContent() {
                                 }}
                                 className="h-6 px-3 text-xs"
                             >
-                                Clear all
+                                {t("clearAll")}
                             </Button>
                         </div>
 
@@ -577,7 +579,7 @@ function FinderPageContent() {
                         <div className="flex flex-wrap gap-2">
                             {onlyOpenAccess && (
                                 <Badge variant="secondary" className="gap-1 text-xs">
-                                    Open Access
+                                    {t("openAccess")}
                                     <button
                                         onClick={() => setOnlyOpenAccess(false)}
                                         className="hover:bg-destructive/20 rounded-full p-0.5 transition-colors"
@@ -669,7 +671,7 @@ function FinderPageContent() {
 
                         {results?.results.length === 0 && (
                             <div className="text-center text-muted-foreground py-8">
-                                No results found
+                                {t("noResults")}
                             </div>
                         )}
                     </div>
@@ -703,7 +705,7 @@ function FinderPageContent() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-destructive">
-                                Something went wrong
+                                {t("errorTitle")}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -711,14 +713,14 @@ function FinderPageContent() {
                         </CardContent>
                         <CardFooter className="flex justify-end items-center gap-2">
                             <Button asChild variant="outline" size="sm">
-                                <Link href="https://github.com/khoj-ai/openpaper/issues">Report Issue</Link>
+                                <Link href="https://github.com/khoj-ai/openpaper/issues">{t("reportIssue")}</Link>
                             </Button>
                             <Button
                                 onClick={() => setError(null)}
                                 variant="outline"
                                 size="sm"
                             >
-                                Dismiss
+                                {t("dismiss")}
                             </Button>
                         </CardFooter>
                     </Card>
@@ -777,9 +779,14 @@ function FinderPageContent() {
     )
 }
 
+function LoadingFallback() {
+    const t = useTranslations('finder');
+    return <div className="w-full px-4 py-6">{t("loading")}</div>;
+}
+
 export default function FinderPage() {
     return (
-        <Suspense fallback={<div className="w-full px-4 py-6">Loading...</div>}>
+        <Suspense fallback={<LoadingFallback />}>
             <FinderPageContent />
         </Suspense>
     )

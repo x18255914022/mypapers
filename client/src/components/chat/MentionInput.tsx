@@ -1,6 +1,7 @@
 "use client";
 
 import { RefObject, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { AtSign, Loader, Send } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function MentionInput({
 	textareaRef,
 	minHeightClass = "min-h-20",
 }: MentionInputProps) {
+	const t = useTranslations("mentionInput");
 	const internalRef = useRef<HTMLTextAreaElement>(null);
 	const taRef = textareaRef ?? internalRef;
 
@@ -126,8 +128,8 @@ export function MentionInput({
 							size="sm"
 							variant="ghost"
 							onClick={() => mention.openMentionMenu()}
-							title="Add context (@)"
-							aria-label="Add context"
+							title={t("addContextTitle")}
+							aria-label={t("addContextAria")}
 							className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
 							disabled={disabled}
 						>

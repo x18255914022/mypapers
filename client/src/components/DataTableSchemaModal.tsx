@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { X, Plus, Table, Loader2, Sparkles, Info, List, ListPlus, Calculator } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { toast } from "sonner";
@@ -55,6 +56,7 @@ export default function DataTableSchemaModal({
     isCreating = false,
     atLimit = false
 }: DataTableSchemaModalProps) {
+    const t = useTranslations("dataTableSchema");
     const [mode, setMode] = useState<SchemaMode>('prompt');
     const [prompt, setPrompt] = useState('');
     const [isProposing, setIsProposing] = useState(false);
@@ -108,7 +110,7 @@ export default function DataTableSchemaModal({
             setMode('augmented');
         } catch (err) {
             console.error("Failed to propose data table schema:", err);
-            toast.error("Failed to suggest fields. Please try again or add fields manually.");
+            toast.error(t("suggestFailed"));
         } finally {
             setIsProposing(false);
         }
@@ -196,19 +198,19 @@ export default function DataTableSchemaModal({
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Create Data Table</DialogTitle>
+                    <DialogTitle>{t("title")}</DialogTitle>
                     <DialogDescription>
                         {mode === 'manual'
-                            ? 'Define the fields for your data table. We will extract the corresponding information from each paper in your project.'
-                            : 'Describe what you want to compare or extract across your papers, and we’ll suggest the fields for your table.'}
+                            ? t("manualDescription")
+                            : t("promptDescription")}
                     </DialogDescription>
                 </DialogHeader>
 
                 {atLimit ? (
                     <div className="mt-4 text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-md">
-                        <p className="text-sm text-yellow-800 dark:text-yellow-200">You&apos;ve used all your data tables for this week.</p>
+                        <p className="text-sm text-yellow-800 dark:text-yellow-200">{t("atLimit")}</p>
                         <Link href="/pricing" passHref>
-                            <Button variant="link" className="p-0 h-auto text-sm">Upgrade your plan to create more.</Button>
+                            <Button variant="link" className="p-0 h-auto text-sm">{t("upgradePlan")}</Button>
                         </Link>
                     </div>
                 ) : (
@@ -218,7 +220,7 @@ export default function DataTableSchemaModal({
                                 <div className="space-y-2">
                                     <Textarea
                                         id="schema-prompt"
-                                        placeholder="e.g., Compare the methods, sample sizes, and key findings across these papers..."
+                                        placeholder={t("promptPlaceholder")}
                                         value={prompt}
                                         onChange={(e) => setPrompt(e.target.value)}
                                         rows={3}
@@ -238,8 +240,8 @@ export default function DataTableSchemaModal({
                                             <Sparkles className="mr-2 h-4 w-4" />
                                         )}
                                         {isProposing
-                                            ? 'Suggesting fields...'
-                                            : mode === 'augmented' ? 'Regenerate' : 'Propose Fields'}
+                                            ? t("suggesting")
+                                            : mode === 'augmented' ? t('regenerate') : t('proposeFields')}
                                     </Button>
                                 </div>
                             )}
@@ -251,7 +253,7 @@ export default function DataTableSchemaModal({
                                             <span className="w-full border-t" />
                                         </div>
                                         <div className="relative flex justify-center">
-                                            <span className="bg-background px-2 text-xs uppercase text-muted-foreground">or</span>
+                                            <span className="bg-background px-2 text-xs uppercase text-muted-foreground">{t("or")}</span>
                                         </div>
                                     </div>
                                     <Button
@@ -265,7 +267,7 @@ export default function DataTableSchemaModal({
                                         className="w-full text-muted-foreground hover:text-foreground"
                                     >
                                         <ListPlus className="mr-2 h-4 w-4" />
-                                        Enter fields manually instead
+                                        {t("enterManually")}
                                     </Button>
                                 </>
                             )}
@@ -278,25 +280,25 @@ export default function DataTableSchemaModal({
                                                 <div className="flex gap-2 items-end">
                                                     <div className="flex-1">
                                                         <Label htmlFor={`label-${field.id}`} className="text-sm font-medium flex items-center gap-2">
-                                                            Field {index + 1}
+                                                            {t("fieldNumber", { number: index + 1 })}
                                                             {field.kind === 'computed' && (
                                                                 <Badge className="gap-1 px-1.5 py-0.5 text-[10px] shrink-0 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/30">
                                                                     <Calculator className="h-3 w-3" />
-                                                                    computed
+                                                                    {t("computed")}
                                                                 </Badge>
                                                             )}
                                                             {field.kind === 'list' && (
                                                                 <Badge className="gap-1 px-1.5 py-0.5 text-[10px] shrink-0 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/30">
                                                                     <List className="h-3 w-3" />
-                                                                    list
+                                                                    {t("list")}
                                                                 </Badge>
                                                             )}
                                                             {(readByLabel.get(field.label) ?? []).length > 0 && (
                                                                 <span
-                                                                    title={`Read by computed field(s): ${(readByLabel.get(field.label) ?? []).join(', ')}`}
+                                                                    title={t("readBy", { fields: (readByLabel.get(field.label) ?? []).join(', ') })}
                                                                     className="px-1 py-0.5 rounded bg-muted text-[10px] text-muted-foreground shrink-0"
                                                                 >
-                                                                    input
+                                                                    {t("input")}
                                                                 </span>
                                                             )}
                                                             {field.evidence && (
@@ -308,7 +310,7 @@ export default function DataTableSchemaModal({
                                                                     </HoverCardTrigger>
                                                                     <HoverCardContent className="w-96 p-3 shadow-md bg-accent">
                                                                         <p className="text-xs font-semibold text-accent-foreground uppercase tracking-wide mb-1.5">
-                                                                            Why this field
+                                                                            {t("whyField")}
                                                                         </p>
                                                                         <p className="text-xs text-accent-foreground">{field.evidence}</p>
                                                                     </HoverCardContent>
@@ -317,7 +319,7 @@ export default function DataTableSchemaModal({
                                                         </Label>
                                                         <Input
                                                             id={`label-${field.id}`}
-                                                            placeholder="e.g., Author, Year, Sample Size, Key Finding..."
+                                                            placeholder={t("fieldPlaceholder")}
                                                             value={field.label}
                                                             onChange={(e) => updateField(field.id, e.target.value)}
                                                             disabled={isProposing}
@@ -342,7 +344,7 @@ export default function DataTableSchemaModal({
                                                         {field.spec}
                                                         {field.inputs && field.inputs.length > 0 && (
                                                             <div className="pl-3 text-[11px]">
-                                                                reads: {field.inputs.join(', ')}
+                                                                {t("reads", { inputs: field.inputs.join(', ') })}
                                                             </div>
                                                         )}
                                                     </div>
@@ -359,12 +361,12 @@ export default function DataTableSchemaModal({
                                         className="w-full"
                                     >
                                         <Plus className="mr-2 h-4 w-4" />
-                                        Add Field
+                                        {t("addField")}
                                     </Button>
 
                                     <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/30 rounded-md p-3">
                                         <p className="text-xs text-blue-800 dark:text-blue-200">
-                                            <strong>Tip:</strong> Be specific with field labels for better results. For example, use &quot;Sample Size (n)&quot; instead of just &quot;Size&quot;.
+                                            {t.rich("tip", { b: (chunks) => <strong>{chunks}</strong> })}
                                         </p>
                                     </div>
                                 </>
@@ -374,7 +376,7 @@ export default function DataTableSchemaModal({
                         <div className="flex justify-end gap-2 mt-6">
                             <DialogClose asChild>
                                 <Button variant="secondary" disabled={isCreating}>
-                                    Cancel
+                                    {t("cancel")}
                                 </Button>
                             </DialogClose>
                             {showFields && (
@@ -387,7 +389,7 @@ export default function DataTableSchemaModal({
                                     ) : (
                                         <Table className="mr-2 h-4 w-4" />
                                     )}
-                                    {isCreating ? 'Creating...' : 'Generate Table'}
+                                    {isCreating ? t('creating') : t('generate')}
                                 </Button>
                             )}
                         </div>

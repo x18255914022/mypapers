@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { PdfHighlighterViewer } from '@/components/PdfHighlighterViewer';
 import { AnnotationsView } from '@/components/AnnotationsView';
@@ -33,6 +34,7 @@ import EmptyConversationState from './EmptyConversationState';
 
 
 export default function SharedPaperView() {
+    const t = useTranslations('paperShare');
     const params = useParams();
     const shareId = params.id as string;
 
@@ -54,11 +56,11 @@ export default function SharedPaperView() {
 
     const dynamicPaperToolset = useMemo(() => {
         const navItems = [
-            { name: 'Chat', label: 'Show chat', icon: MessageCircle },
-            { name: 'Annotations', label: 'All annotations', icon: Highlighter },
+            { name: 'Chat', label: t('showChat'), icon: MessageCircle },
+            { name: 'Annotations', label: t('allAnnotations'), icon: Highlighter },
         ];
         if (paperData?.summary) {
-            navItems.unshift({ name: 'Overview', label: 'Overview', icon: Lightbulb });
+            navItems.unshift({ name: t('overview'), label: t('overview'), icon: Lightbulb });
         }
         return { nav: navItems };
     }, [paperData?.summary]);
@@ -232,7 +234,7 @@ export default function SharedPaperView() {
                     {msg.references && msg.references.citations && msg.references.citations.length > 0 ? (
                         <div className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700" id="references-section">
                             <div className="flex items-center justify-between">
-                                <h4 className="text-sm font-semibold mb-2">References</h4>
+                                <h4 className="text-sm font-semibold mb-2">{t("references")}</h4>
                                 {msg.role === 'assistant' && (
                                     <ChatMessageActions message={msg.content} references={msg.references} paperTitle={paperData?.title} />
                                 )}
@@ -276,7 +278,7 @@ export default function SharedPaperView() {
 
     useEffect(() => {
         if (!shareId) {
-            setError("Share ID is missing.");
+            setError(t("missingShareId"));
             setLoading(false);
             return;
         }
@@ -296,7 +298,7 @@ export default function SharedPaperView() {
                 }
             } catch (err) {
                 console.error("Error fetching shared paper data:", err);
-                setError("Failed to load shared paper. The link might be invalid or expired.");
+                setError(t("loadFailed"));
                 setPaperData(null);
                 setHighlights([]);
                 setAnnotations([]);
@@ -337,7 +339,7 @@ export default function SharedPaperView() {
     const heightClass = isMobile ? "h-[calc(100vh-128px)]" : "h-[calc(100vh-64px)]";
 
     if (loading) {
-        return <div className="flex justify-center items-center h-screen">Loading shared paper...</div>;
+        return <div className="flex justify-center items-center h-screen">{t("loading")}</div>;
     }
 
     if (error) {
@@ -345,7 +347,7 @@ export default function SharedPaperView() {
     }
 
     if (!paperData) {
-        return <div className="flex justify-center items-center h-screen">Shared paper data not found.</div>;
+        return <div className="flex justify-center items-center h-screen">{t("notFound")}</div>;
     }
 
 
@@ -384,7 +386,7 @@ export default function SharedPaperView() {
                                     sidePanelOpen
                                 />
                             ) : (
-                                <div className="flex justify-center items-center h-full">PDF could not be loaded.</div>
+                                <div className="flex justify-center items-center h-full">{t("pdfFailed")}</div>
                             )}
                         </div>
                     ) : (
@@ -411,7 +413,7 @@ export default function SharedPaperView() {
                                                 {memoizedOverviewContent}
                                                 {paperData.summary_citations && paperData.summary_citations.length > 0 && (
                                                     <div className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700" id="references-section">
-                                                        <h4 className="text-sm font-semibold mb-2">References</h4>
+                                                        <h4 className="text-sm font-semibold mb-2">{t("references")}</h4>
                                                         <ul className="list-none p-0">
                                                             {paperData.summary_citations.map((citation, index) => (
                                                                 <div
@@ -462,11 +464,11 @@ export default function SharedPaperView() {
                     <div className="flex justify-around items-center h-16">
                         <Button variant="ghost" onClick={() => setMobileView('reader')} className={`flex flex-col items-center gap-1 ${mobileView === 'reader' ? 'text-blue-500' : ''}`}>
                             <Book size={24} />
-                            <span className="text-xs">Reader</span>
+                            <span className="text-xs">{t("reader")}</span>
                         </Button>
                         <Button variant="ghost" onClick={() => setMobileView('panel')} className={`flex flex-col items-center gap-1 ${mobileView === 'panel' ? 'text-blue-500' : ''}`}>
                             <Box size={24} />
-                            <span className="text-xs">Panel</span>
+                            <span className="text-xs">{t("panel")}</span>
                         </Button>
                     </div>
                 </div>
@@ -510,7 +512,7 @@ export default function SharedPaperView() {
                             sidePanelOpen
                         />
                     ) : (
-                        <div className="flex justify-center items-center h-full">PDF could not be loaded.</div>
+                        <div className="flex justify-center items-center h-full">{t("pdfFailed")}</div>
                     )}
                 </div>
 
@@ -542,7 +544,7 @@ export default function SharedPaperView() {
                                     {
                                         paperData.summary_citations && paperData.summary_citations.length > 0 && (
                                             <div className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700" id="references-section">
-                                                <h4 className="text-sm font-semibold mb-2">References</h4>
+                                                <h4 className="text-sm font-semibold mb-2">{t("references")}</h4>
                                                 <ul className="list-none p-0">
                                                     {paperData.summary_citations.map((citation, index) => (
                                                         <div

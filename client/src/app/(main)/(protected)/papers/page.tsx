@@ -29,6 +29,7 @@ import { UploadModal } from "@/components/UploadModal";
 import { usePapers } from "@/hooks/usePapers";
 import { removeActivePaper } from "@/hooks/useActivePapers";
 import PdfUploadTracker from "@/components/PdfUploadTracker";
+import { useTranslations } from "next-intl";
 
 const PageSkeleton = () => (
     <div className="w-full mx-auto p-4">
@@ -91,6 +92,7 @@ const PageSkeleton = () => (
 );
 
 function PapersPageContent() {
+    const t = useTranslations('papersPage');
     const { papers, isLoading, mutate } = usePapers();
     const { subscription, loading: subscriptionLoading } = useSubscription();
     const router = useRouter();
@@ -151,7 +153,7 @@ function PapersPageContent() {
     };
 
     const handleTableAction = (papers: PaperItem[], action: string) => {
-        if (action !== "Make Project") return;
+        if (action !== t("makeProject")) return;
 
         if (isProjectAtLimit(subscription)) {
             setProjectLimitDialogOpen(true);
@@ -159,7 +161,7 @@ function PapersPageContent() {
         }
 
         if (papers.length === 0) {
-            toast.info("Please select at least one paper to create a project.");
+            toast.info(t("selectPapersFirst"));
             return;
         }
         setPapersForNewProject(papers);
@@ -174,20 +176,20 @@ function PapersPageContent() {
                 method: "POST",
                 body: JSON.stringify({ title, description }),
             });
-            toast.success("Project created successfully!");
+            toast.success(t("projectCreated"));
 
             if (paperIds.length > 0) {
                 await fetchFromApi(`/api/projects/papers/${project.id}`, {
                     method: 'POST',
                     body: JSON.stringify({ paper_ids: paperIds })
                 });
-                toast.success("Papers added to project successfully!");
+                toast.success(t("papersAdded"));
             }
 
             router.push(`/projects/${project.id}`);
         } catch (error) {
             console.error("Failed to create project", error);
-            toast.error("Failed to create project.");
+            toast.error(t("createProjectFailed"));
         } finally {
             setCreateProjectDialogOpen(false);
             setPapersForNewProject([]);
@@ -195,6 +197,7 @@ function PapersPageContent() {
     };
 
     const UsageDisplay = () => {
+        const tu = useTranslations('papersPage');
         const [showAlert, setShowAlert] = useState(true);
 
         if (subscriptionLoading) {
@@ -220,10 +223,10 @@ function PapersPageContent() {
         }
 
         const atLimit = atStorageLimit || atPaperUploadLimit;
-        const title = "Usage summary";
+        const title = tu("usageTitle");
         const description = atLimit
-            ? "You've used your available quota. Upgrade for more space, or free up room by deleting papers from your Library."
-            : "You're getting close to your plan limits.";
+            ? tu("usageAtLimit")
+            : tu("usageNearLimit");
 
         return (
             <Alert variant={'default'} className="mb-4 border-muted">
@@ -239,10 +242,10 @@ function PapersPageContent() {
                     </div>
                     <div className="flex items-center gap-x-2">
                         <Button asChild size="sm" variant="outline">
-                            <Link href="/pricing">View plans</Link>
+                            <Link href="/pricing">{tu("viewPlans")}</Link>
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => setShowAlert(false)} className="self-start">
-                            Dismiss
+                            {tu("dismiss")}
                         </Button>
                     </div>
                 </div>
@@ -250,8 +253,8 @@ function PapersPageContent() {
                     {(nearStorageLimit || atStorageLimit) && (
                         <div>
                             <div className="flex justify-between text-sm text-muted-foreground">
-                                <span>Storage: {formatFileSize(subscription.usage.knowledge_base_size)} used</span>
-                                <span>{formatFileSize(subscription.limits.knowledge_base_size)} total</span>
+                                <span>{tu("storageUsed", { size: formatFileSize(subscription.usage.knowledge_base_size) })}</span>
+                                <span>{tu("totalSize", { size: formatFileSize(subscription.limits.knowledge_base_size) })}</span>
                             </div>
                             <Progress value={storageUsagePercentage} className="h-2 mt-1" />
                         </div>
@@ -259,8 +262,8 @@ function PapersPageContent() {
                     {(nearPaperUploadLimit || atPaperUploadLimit) && (
                         <div>
                             <div className="flex justify-between text-sm text-muted-foreground">
-                                <span>Papers: {subscription.usage.paper_uploads} used</span>
-                                <span>{subscription.limits.paper_uploads} total</span>
+                                <span>{tu("papersUsed", { count: subscription.usage.paper_uploads })}</span>
+                                <span>{tu("totalCount", { count: subscription.limits.paper_uploads })}</span>
                             </div>
                             <Progress value={paperUploadUsagePercentage} className="h-2 mt-1" />
                         </div>
@@ -326,9 +329,9 @@ function PapersPageContent() {
                     onDragOver={handleDragOver}
                     onDrop={handleDrop}
                 >
-                    <h3 className="text-2xl font-bold text-foreground mb-3">Build Your Research Library</h3>
+                    <h3 className="text-2xl font-bold text-foreground mb-3">{t("emptyTitle")}</h3>
                     <p className="text-muted-foreground max-w-md mb-8">
-                        Drop a PDF anywhere or click below to get started.
+                        {t("emptySubtitle")}
                     </p>
 
                     <Button
@@ -337,25 +340,25 @@ function PapersPageContent() {
                         onClick={handleUploadClick}
                     >
                         <Upload className="h-4 w-4 mr-2" />
-                        Upload your first paper
+                        {t("uploadFirst")}
                     </Button>
 
                     {/* Feature highlights */}
                     <div className="flex items-center justify-center gap-8 mt-12 text-blue-500">
                         <div className="flex flex-col items-center gap-1 max-w-24">
                             <Highlighter className="h-5 w-5" />
-                            <span className="text-xs font-medium text-foreground">Annotations</span>
-                            <span className="text-xs text-muted-foreground text-center">Highlight and take notes</span>
+                            <span className="text-xs font-medium text-foreground">{t("featureAnnotations")}</span>
+                            <span className="text-xs text-muted-foreground text-center">{t("featureAnnotationsHint")}</span>
                         </div>
                         <div className="flex flex-col items-center gap-1 max-w-24">
                             <FolderKanban className="h-5 w-5" />
-                            <span className="text-xs font-medium text-foreground">Projects</span>
-                            <span className="text-xs text-muted-foreground text-center">Organize by topic</span>
+                            <span className="text-xs font-medium text-foreground">{t("featureProjects")}</span>
+                            <span className="text-xs text-muted-foreground text-center">{t("featureProjectsHint")}</span>
                         </div>
                         <div className="flex flex-col items-center gap-1 max-w-24">
                             <Quote className="h-5 w-5" />
-                            <span className="text-xs font-medium text-foreground">Citations</span>
-                            <span className="text-xs text-muted-foreground text-center">Export in any format</span>
+                            <span className="text-xs font-medium text-foreground">{t("featureCitations")}</span>
+                            <span className="text-xs text-muted-foreground text-center">{t("featureCitationsHint")}</span>
                         </div>
                     </div>
                 </div>
@@ -374,15 +377,15 @@ function PapersPageContent() {
             <AlertDialog open={isProjectLimitDialogOpen} onOpenChange={setProjectLimitDialogOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>You&apos;re on a roll!</AlertDialogTitle>
+                        <AlertDialogTitle>{t("rollTitle")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            You&apos;ve created a lot of great projects. To create more, please upgrade your plan.
+                            {t("rollDescription")}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                         <Link href="/pricing">
-                            <AlertDialogAction>Upgrade</AlertDialogAction>
+                            <AlertDialogAction>{t("upgrade")}</AlertDialogAction>
                         </Link>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -405,26 +408,26 @@ function PapersPageContent() {
             <AlertDialog open={isUploadLimitDialogOpen} onOpenChange={setUploadLimitDialogOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Upload Limit Reached</AlertDialogTitle>
+                        <AlertDialogTitle>{t("uploadLimitTitle")}</AlertDialogTitle>
                         <AlertDialogDescription>
                             {uploadLimitMessage}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                         <Link href="/pricing">
-                            <AlertDialogAction>Upgrade</AlertDialogAction>
+                            <AlertDialogAction>{t("upgrade")}</AlertDialogAction>
                         </Link>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
             <UsageDisplay />
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 flex-shrink-0">
-                <h1 className="text-3xl font-bold tracking-tight">Library</h1>
+                <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
                 <div className="flex items-center gap-x-4 mt-2 md:mt-0">
                     <Button onClick={handleUploadClick}>
                         <Upload className="h-4 w-4 mr-2" />
-                        Upload
+                        {t("upload")}
                     </Button>
                 </div>
             </div>
@@ -436,7 +439,7 @@ function PapersPageContent() {
                     <LibraryTable
                         handleDelete={deletePaper}
                         selectable={true}
-                        actionOptions={["Make Project"]}
+                        actionOptions={[t("makeProject")]}
                         onSelectFiles={handleTableAction}
                         onUploadClick={handleUploadClick}
                     />

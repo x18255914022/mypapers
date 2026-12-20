@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChartArtifact } from "@/lib/schema";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsDarkMode } from "@/hooks/useDarkMode";
@@ -292,6 +293,7 @@ function XYPlot({ points, chartType, log, yLabel, xLabel, colorFor }: {
     xLabel: string;
     colorFor: (point: ChartPoint) => string;
 }) {
+    const t = useTranslations("chartFigure");
     const [active, setActive] = useState<number | null>(null);
     // Grouped by series before x so each series is a contiguous run and a
     // segment can be drawn between neighbours without joining two series.
@@ -319,7 +321,7 @@ function XYPlot({ points, chartType, log, yLabel, xLabel, colorFor }: {
 
     return (
         <div className="relative mt-3">
-            <svg viewBox="0 0 320 186" className="w-full" role="img" aria-label={`${yLabel} against ${xLabel}`}>
+            <svg viewBox="0 0 320 186" className="w-full" role="img" aria-label={t("ariaAgainst", { yLabel, xLabel })}>
                 <line x1="34" y1="148" x2="310" y2="148" className="stroke-border" strokeWidth="1" />
                 <line x1="34" y1="20" x2="34" y2="148" className="stroke-border" strokeWidth="1" />
                 <text x="2" y="24" className="fill-muted-foreground text-[9px]">{compactNumber(yCeiling)}</text>
@@ -420,6 +422,7 @@ export function ChartFigure({ artifact, view, log, onToggleLog, onOpenPaper, dis
     /** Omit to fix the plot at `display`; the caption's expander needs it. */
     onToggleExpanded?: (expanded: boolean) => void;
 }) {
+    const t = useTranslations("chartFigure");
     const { points: all, isXY, canLog, ranked } = view;
     const dark = useIsDarkMode().darkMode;
     const groups = useMemo(() => seriesKeys(all), [all]);
@@ -475,15 +478,15 @@ export function ChartFigure({ artifact, view, log, onToggleLog, onOpenPaper, dis
             <figcaption className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                 <span>
                     {yLabel}
-                    {truncated ? ` · ${ranked ? "top" : "first"} ${points.length} of ${all.length}` : ""}
-                    {display === "all" && !isXY ? ` · all ${all.length}` : ""}
+                    {truncated ? ` · ${ranked ? t("top") : t("first")} ${points.length} ${t("of")} ${all.length}` : ""}
+                    {display === "all" && !isXY ? ` · ${t("all", { count: all.length })}` : ""}
                     {expandable && (
                         <button
                             type="button"
                             onClick={() => onToggleExpanded?.(display !== "all")}
                             className="ml-1.5 underline underline-offset-2 hover:text-foreground"
                         >
-                            {display === "all" ? `Show top ${FULL_ROWS}` : `Show all ${all.length}`}
+                            {display === "all" ? t("showTop", { count: FULL_ROWS }) : t("showAll", { count: all.length })}
                         </button>
                     )}
                 </span>
@@ -493,16 +496,16 @@ export function ChartFigure({ artifact, view, log, onToggleLog, onOpenPaper, dis
                             <TabsTrigger
                                 value="linear"
                                 className="px-2 py-0 text-[11px]"
-                                title="Bars grow from zero, so length is the value"
+                                title={t("linearTitle")}
                             >
-                                Linear
+                                {t("linear")}
                             </TabsTrigger>
                             <TabsTrigger
                                 value="log"
                                 className="px-2 py-0 text-[11px]"
-                                title="Each step is 10×. A log axis has no zero, so the mark becomes a dot — position is the value, not length"
+                                title={t("logTitle")}
                             >
-                                Log
+                                {t("log")}
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>

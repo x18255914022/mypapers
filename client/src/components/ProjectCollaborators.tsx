@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -57,6 +58,7 @@ interface ProjectCollaboratorsProps {
 }
 
 export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasCollaborators }: ProjectCollaboratorsProps) {
+	const t = useTranslations("collaborators");
 	const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
 	const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 	const [isManageModalOpen, setIsManageModalOpen] = useState(false);
@@ -80,7 +82,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 				}
 			} catch (error) {
 				console.error('Error loading collaborators:', error);
-				toast.error('Failed to load collaborators.');
+				toast.error(t('loadFailed'));
 			} finally {
 				setIsLoading(false);
 			}
@@ -117,7 +119,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 		const validInvites = draftInvites.filter((invite: PendingInvite) => invite.email.trim() && invite.email.includes('@'));
 
 		if (validInvites.length === 0) {
-			toast.error('Please enter at least one valid email address.');
+			toast.error(t('invalidEmails'));
 			return;
 		}
 
@@ -149,10 +151,10 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 			setDraftInvites([{ email: '', role: ProjectRole.Viewer, invited_at: '' }]);
 			setIsInviteModalOpen(false);
 
-			toast.success(response.message || `${response.invited_count} invitation(s) sent.`);
+			toast.success(response.message || t('invitesSent', { count: response.invited_count }));
 		} catch (error) {
 			console.error('Error sending invites:', error);
-			toast.error(error instanceof Error ? error.message : 'Failed to send invitations. Please try again.');
+			toast.error(error instanceof Error ? error.message : t('sendFailed'));
 		} finally {
 			setIsSending(false);
 		}
@@ -165,10 +167,10 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 			});
 
 			setCollaborators(collaborators.filter((c: Collaborator) => c.id !== collaboratorId));
-			toast.success('Collaborator removed.');
+			toast.success(t('removed'));
 		} catch (error) {
 			console.error('Error removing collaborator:', error);
-			toast.error(error instanceof Error ? error.message : 'Failed to remove collaborator. Please try again.');
+			toast.error(error instanceof Error ? error.message : t('removeFailed'));
 		}
 	};
 
@@ -187,10 +189,10 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 				c.id === collaboratorId ? { ...c, role: newRole } : c
 			));
 
-			toast.success(`Role updated to ${newRole}.`);
+			toast.success(t('roleUpdated', { role: newRole }));
 		} catch (error) {
 			console.error('Error changing role:', error);
-			toast.error(error instanceof Error ? error.message : 'Failed to change role. Please try again.');
+			toast.error(error instanceof Error ? error.message : t('roleChangeFailed'));
 		}
 	};
 
@@ -218,10 +220,10 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 			});
 
 			setPendingInvites(pendingInvites.filter((invite: PendingInvite) => invite.id !== invitationId));
-			toast.success('Pending invitation cancelled.');
+			toast.success(t('inviteCancelled'));
 		} catch (error) {
 			console.error('Error retracting invitation:', error);
-			toast.error(error instanceof Error ? error.message : 'Failed to cancel invitation. Please try again.');
+			toast.error(error instanceof Error ? error.message : t('cancelInviteFailed'));
 		}
 	};
 
@@ -263,7 +265,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 						disabled
 						className="text-xs text-muted-foreground"
 					>
-						Change role to:
+						{t("changeRoleTo")}
 					</DropdownMenuItem>
 					<DropdownMenuItem
 						onClick={() => handleRoleChange(collaborator.id, alternateRole)}
@@ -322,7 +324,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 										</Avatar>
 									</TooltipTrigger>
 									<TooltipContent>
-										<p>{remainingCount} more collaborator{remainingCount > 1 ? 's' : ''}</p>
+										<p>{t("moreCollaborators", { count: remainingCount })}</p>
 									</TooltipContent>
 								</Tooltip>
 							)}
@@ -336,7 +338,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 										</Avatar>
 									</TooltipTrigger>
 									<TooltipContent>
-										<p>{pendingInvites.length} pending invite{pendingInvites.length > 1 ? 's' : ''}</p>
+										<p>{t("pendingInvitesCount", { count: pendingInvites.length })}</p>
 									</TooltipContent>
 								</Tooltip>
 							)}
@@ -354,7 +356,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 					className="hidden h-8 md:inline-flex"
 				>
 					<Plus className="h-4 w-4 mr-1" />
-					Invite
+					{t("invite")}
 				</Button>
 			)}
 
@@ -362,11 +364,11 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 			<Dialog open={isManageModalOpen} onOpenChange={setIsManageModalOpen}>
 				<DialogContent className="max-w-md">
 					<DialogHeader>
-						<DialogTitle>Collaborators</DialogTitle>
+						<DialogTitle>{t("title")}</DialogTitle>
 						<DialogDescription>
 							{currentUserIsAdmin
-								? "Manage team members and their roles in this project."
-								: "View team members in this project."}
+								? t("manageDescription")
+								: t("viewDescription")}
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
@@ -398,15 +400,15 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 											</AlertDialogTrigger>
 											<AlertDialogContent>
 												<AlertDialogHeader>
-													<AlertDialogTitle>Remove Collaborator</AlertDialogTitle>
+													<AlertDialogTitle>{t("removeTitle")}</AlertDialogTitle>
 													<AlertDialogDescription>
-														Are you sure you want to remove <b>{displayName}</b> from the project? You will have to invite them again to add them back.
+														{t.rich("removeConfirm", { name: displayName, b: (chunks) => <b>{chunks}</b> })}
 													</AlertDialogDescription>
 												</AlertDialogHeader>
 												<AlertDialogFooter>
-													<AlertDialogCancel>Cancel</AlertDialogCancel>
+													<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 													<AlertDialogAction onClick={() => handleRemove(collaborator.id)}>
-														Remove
+														{t("remove")}
 													</AlertDialogAction>
 												</AlertDialogFooter>
 											</AlertDialogContent>
@@ -420,7 +422,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 						{/* Pending Invites Section */}
 						{pendingInvites.length > 0 && (
 							<div className="border-t pt-4 mt-4">
-								<p className="text-sm font-medium text-muted-foreground mb-3">Pending Invites</p>
+								<p className="text-sm font-medium text-muted-foreground mb-3">{t("pendingInvites")}</p>
 								<div className="space-y-3">
 									{pendingInvites.map((invite: PendingInvite, index: number) => (
 										<div key={`pending-${index}`} className="flex items-center justify-between opacity-60">
@@ -432,7 +434,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 												</Avatar>
 												<div className="min-w-0">
 													<p className="font-medium text-sm text-muted-foreground truncate">{invite.email}</p>
-													<p className="text-xs text-muted-foreground">Invite sent • Not yet accepted</p>
+													<p className="text-xs text-muted-foreground">{t("inviteSentNotAccepted")}</p>
 												</div>
 											</div>
 											<div className="flex items-center space-x-2 flex-shrink-0">
@@ -446,15 +448,15 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 														</AlertDialogTrigger>
 														<AlertDialogContent>
 															<AlertDialogHeader>
-																<AlertDialogTitle>Cancel Invitation</AlertDialogTitle>
+																<AlertDialogTitle>{t("cancelInviteTitle")}</AlertDialogTitle>
 																<AlertDialogDescription>
-																	Are you sure you want to cancel the invitation to {invite.email}?
+																	{t("cancelInviteConfirm", { email: invite.email })}
 																</AlertDialogDescription>
 															</AlertDialogHeader>
 															<AlertDialogFooter>
-																<AlertDialogCancel>Cancel</AlertDialogCancel>
+																<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 																<AlertDialogAction onClick={() => invite.id && removePendingInvite(invite.id)}>
-																	Cancel Invitation
+																	{t("cancelInviteAction")}
 																</AlertDialogAction>
 															</AlertDialogFooter>
 														</AlertDialogContent>
@@ -477,7 +479,7 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 								}}
 							>
 								<Plus className="h-4 w-4 mr-1" />
-								Invite More
+								{t("inviteMore")}
 							</Button>
 						)}
 					</DialogFooter>
@@ -488,36 +490,36 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 			<Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>Invite Collaborators</DialogTitle>
+						<DialogTitle>{t("inviteTitle")}</DialogTitle>
 						<DialogDescription>
-							Add collaborators to your project. They will be notified by email.<br />If they do not have an Open Paper account, they will first receive an invitation to create one.
+							{t.rich("inviteDescription", { br: () => <br /> })}
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-4 py-2">
 						{draftInvites.map((invite: PendingInvite, index: number) => (
 							<div key={index} className="flex items-end space-x-2">
 								<div className="grid flex-1 gap-2">
-									<Label htmlFor={`email-${index}`} className="sr-only">Email</Label>
+									<Label htmlFor={`email-${index}`} className="sr-only">{t("email")}</Label>
 									<Input
 										id={`email-${index}`}
 										type="email"
-										placeholder="name@example.com"
+										placeholder={t("emailPlaceholder")}
 										value={invite.email}
 										onChange={(e) => handleDraftInviteChange(index, 'email', e.target.value)}
 									/>
 								</div>
 								<div className="grid gap-2">
-									<Label htmlFor={`role-${index}`} className="sr-only">Role</Label>
+									<Label htmlFor={`role-${index}`} className="sr-only">{t("role")}</Label>
 									<Select
 										value={invite.role}
 										onValueChange={(value) => handleDraftInviteChange(index, 'role', value)}
 									>
 										<SelectTrigger id={`role-${index}`}>
-											<SelectValue placeholder="Role" />
+											<SelectValue placeholder={t("role")} />
 										</SelectTrigger>
 										<SelectContent>
-											<SelectItem value="viewer">Viewer</SelectItem>
-											<SelectItem value="editor">Editor</SelectItem>
+											<SelectItem value="viewer">{t("viewer")}</SelectItem>
+											<SelectItem value="editor">{t("editor")}</SelectItem>
 										</SelectContent>
 									</Select>
 								</div>
@@ -533,18 +535,18 @@ export function ProjectCollaborators({ projectId, currentUserIsAdmin, setHasColl
 						))}
 					</div>
 					<p className="text-sm text-muted-foreground pt-2">
-						<strong>Viewers</strong> can see all papers, chats, and artifacts, but cannot create new ones. <strong>Editors</strong> can do all that, plus add papers and create new chats and artifacts.
+						{t.rich("rolesHint", { b: (chunks) => <strong>{chunks}</strong> })}
 					</p>
 					<Button variant="outline" onClick={addDraftInvite} className="mt-2">
-						Add another
+						{t("addAnother")}
 					</Button>
 					<DialogFooter>
-						<Button variant="secondary" onClick={() => setIsInviteModalOpen(false)} disabled={isSending}>Cancel</Button>
+						<Button variant="secondary" onClick={() => setIsInviteModalOpen(false)} disabled={isSending}>{t("cancel")}</Button>
 						<Button
 							disabled={draftInvites.every((invite) => !isValidEmail(invite.email)) || isSending}
 							onClick={handleSendInvites}
 						>
-							{isSending ? 'Sending...' : 'Send Invites'}
+							{isSending ? t('sending') : t('sendInvites')}
 						</Button>
 					</DialogFooter>
 				</DialogContent>

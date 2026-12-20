@@ -10,8 +10,10 @@ import { useAuth } from "@/lib/auth";
 import { Loader2 } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 function SettingsContent() {
+	const t = useTranslations('settings');
 	const { user, loading } = useAuth();
 	const [name, setName] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
@@ -34,7 +36,7 @@ function SettingsContent() {
 		e.preventDefault();
 		const trimmed = name.trim();
 		if (!trimmed) {
-			toast.error("Name cannot be empty.");
+			toast.error(t("nameEmpty"));
 			return;
 		}
 
@@ -45,13 +47,13 @@ function SettingsContent() {
 				body: JSON.stringify({ name: trimmed }),
 			});
 			if (data.success) {
-				toast.success("Profile updated.");
+				toast.success(t("profileUpdated"));
 				window.location.reload();
 			} else {
-				toast.error(data.message || "Failed to update profile.");
+				toast.error(data.message || t("profileFailed"));
 			}
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : "Failed to update profile.");
+			toast.error(error instanceof Error ? error.message : t("profileFailed"));
 		} finally {
 			setIsSaving(false);
 		}
@@ -67,25 +69,25 @@ function SettingsContent() {
 
 	return (
 		<div className="max-w-2xl p-6 space-y-6">
-			<h1 className="text-2xl font-bold">Settings</h1>
+			<h1 className="text-2xl font-bold">{t("title")}</h1>
 
 			<div className="space-y-1">
-				<h2 className="text-lg font-medium">Profile</h2>
-				<p className="text-sm text-muted-foreground">Manage your account details.</p>
+				<h2 className="text-lg font-medium">{t("profile")}</h2>
+				<p className="text-sm text-muted-foreground">{t("profileHint")}</p>
 			</div>
 			<form onSubmit={handleSave} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="name">Name</Label>
+					<Label htmlFor="name">{t("name")}</Label>
 					<Input
 						id="name"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder="Your name"
+						placeholder={t("yourName")}
 						disabled={isSaving}
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="email">Email</Label>
+					<Label htmlFor="email">{t("email")}</Label>
 					<Input
 						id="email"
 						value={user.email}
@@ -96,7 +98,7 @@ function SettingsContent() {
 				</div>
 				<Button type="submit" disabled={isSaving || !name.trim()}>
 					{isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-					Save
+					{t("save")}
 				</Button>
 			</form>
 
@@ -104,9 +106,9 @@ function SettingsContent() {
 
 			<div id="zotero" className="space-y-4 scroll-mt-6">
 				<div className="space-y-1">
-					<h2 className="text-lg font-medium">Integrations</h2>
+					<h2 className="text-lg font-medium">{t("integrations")}</h2>
 					<p className="text-sm text-muted-foreground">
-						Connect external services to your account.
+						{t("integrationsHint")}
 					</p>
 				</div>
 

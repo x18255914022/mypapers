@@ -3,6 +3,7 @@
 import { Loader2, Pause, Play, Volume2, RotateCcw } from "lucide-react";
 import { AudioOverview } from "@/lib/schema";
 import { AudioProgress } from "@/hooks/useAudioPlayback";
+import { useTranslations } from "next-intl";
 
 interface AudioOverviewCardProps {
     overview: AudioOverview;
@@ -42,6 +43,7 @@ export default function AudioOverviewCard({
     formatTime,
     onOpenTranscript,
 }: AudioOverviewCardProps) {
+    const t = useTranslations('audioCard');
     return (
         <div className="w-full rounded-lg border bg-card p-3 text-card-foreground">
             <div className="flex items-start gap-2 mb-3">
@@ -50,7 +52,7 @@ export default function AudioOverviewCard({
                 <button
                     onClick={onPlayPause}
                     className="flex-shrink-0 rounded-md bg-muted p-1.5 transition-colors hover:bg-accent"
-                    aria-label={isPlaying ? "Pause audio overview" : "Play audio overview"}
+                    aria-label={isPlaying ? t("pauseAria") : t("playAria")}
                 >
                     {isLoading ? (
                         <Loader2 className="w-4 h-4 text-blue-600 dark:text-blue-400 animate-spin" />
@@ -62,10 +64,10 @@ export default function AudioOverviewCard({
                 </button>
                 <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold mb-1">
-                        {overview.title || 'Audio Overview'}
+                        {overview.title || t('defaultTitle')}
                     </h3>
                     <p className="text-xs text-muted-foreground mb-2">
-                        Created {new Date(overview.created_at).toLocaleDateString()}
+                        {t("created")} {new Date(overview.created_at).toLocaleDateString()}
                     </p>
                     {overview.transcript && (
                         <button
@@ -110,14 +112,14 @@ export default function AudioOverviewCard({
                             <button
                                 onClick={onSkipBackward}
                                 className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-                                title="Skip back 10s"
+                                title={t("skipBack")}
                             >
                                 <RotateCcw className="w-4 h-4" />
                             </button>
                             <button
                                 onClick={onSkipForward}
                                 className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-                                title="Skip forward 10s"
+                                title={t("skipForward")}
                             >
                                 <RotateCcw className="w-4 h-4 scale-x-[-1]" />
                             </button>

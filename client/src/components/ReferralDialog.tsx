@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, Copy, Gift, Loader2, Mail, Twitter } from "lucide-react";
 import { toast } from "sonner";
 
@@ -41,6 +42,7 @@ export function ReferralDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
+    const t = useTranslations("referral");
     const [info, setInfo] = useState<ReferralInfo | null>(null);
     const [loading, setLoading] = useState(false);
     const [copiedField, setCopiedField] = useState<"url" | "code" | null>(null);
@@ -55,7 +57,7 @@ export function ReferralDialog({
             })
             .catch((err) => {
                 console.error("Failed to load referral info:", err);
-                toast.error("Could not load your referral link");
+                toast.error(t("loadFailed"));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -70,21 +72,21 @@ export function ReferralDialog({
             .writeText(value)
             .then(() => {
                 setCopiedField(field);
-                toast.success(field === "url" ? "Link copied" : "Code copied");
+                toast.success(field === "url" ? t("linkCopied") : t("codeCopied"));
                 window.setTimeout(() => setCopiedField(null), 1500);
             })
-            .catch(() => toast.error("Copy failed"));
+            .catch(() => toast.error(t("copyFailed")));
     }, []);
 
     const shareText = info
-        ? `I've been using Open Paper to read research papers with AI — give it a try. ${info.share_url}`
+        ? t("shareText", { url: info.share_url })
         : "";
     const twitterHref = info
         ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`
         : "#";
     const emailHref = info
         ? `mailto:?subject=${encodeURIComponent(
-              "You should try Open Paper",
+              t("emailSubject"),
           )}&body=${encodeURIComponent(shareText)}`
         : "#";
 
@@ -98,13 +100,11 @@ export function ReferralDialog({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Gift className="h-5 w-5" />
-                        Give $6, get $6
+                        {t("title")}
                     </DialogTitle>
                     <DialogDescription>
-                        Share your link. When a friend upgrades to Researcher,
-                        they get 50% off their first month and you earn a $6
-                        credit toward your subscription.
-                    </DialogDescription>
+                        {t("description")}
+                        </DialogDescription>
                 </DialogHeader>
 
                 {loading || !info ? (
@@ -115,7 +115,7 @@ export function ReferralDialog({
                     <div className="space-y-4">
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-muted-foreground">
-                                Your share link
+                                {t("shareLinkLabel")}
                             </label>
                             <div className="flex gap-2">
                                 <Input readOnly value={info.share_url} className="font-mono text-sm" />
@@ -123,7 +123,7 @@ export function ReferralDialog({
                                     size="icon"
                                     variant="outline"
                                     onClick={() => copy(info.share_url, "url")}
-                                    aria-label="Copy share link"
+                                    aria-label={t("copyLinkAria")}
                                 >
                                     {copiedField === "url" ? (
                                         <Check className="h-4 w-4" />
@@ -136,7 +136,7 @@ export function ReferralDialog({
 
                         <div className="space-y-1">
                             <label className="text-xs font-medium text-muted-foreground">
-                                Or share your code
+                                {t("codeLabel")}
                             </label>
                             <div className="flex gap-2">
                                 <Input
@@ -148,7 +148,7 @@ export function ReferralDialog({
                                     size="icon"
                                     variant="outline"
                                     onClick={() => copy(info.code, "code")}
-                                    aria-label="Copy code"
+                                    aria-label={t("copyCodeAria")}
                                 >
                                     {copiedField === "code" ? (
                                         <Check className="h-4 w-4" />
@@ -163,36 +163,34 @@ export function ReferralDialog({
                             <Button asChild variant="outline" className="flex-1">
                                 <a href={twitterHref} target="_blank" rel="noreferrer">
                                     <Twitter className="h-4 w-4 mr-2" />
-                                    Tweet
+                                    {t("tweet")}
                                 </a>
                             </Button>
                             <Button asChild variant="outline" className="flex-1">
                                 <a href={emailHref}>
                                     <Mail className="h-4 w-4 mr-2" />
-                                    Email
+                                    {t("email")}
                                 </a>
                             </Button>
                         </div>
 
                         <div className="rounded-lg border bg-muted/30 p-3 space-y-2 text-sm">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Friends upgraded</span>
+                                <span className="text-muted-foreground">{t("friendsUpgraded")}</span>
                                 <span className="font-medium">{summary?.total_converted ?? 0}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Pending credit</span>
+                                <span className="text-muted-foreground">{t("pendingCredit")}</span>
                                 <span className="font-medium">{formatDollars(pendingCents)}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Available credit</span>
+                                <span className="text-muted-foreground">{t("availableCredit")}</span>
                                 <span className="font-medium">{formatDollars(availableCents)}</span>
                             </div>
                         </div>
 
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                            Credits clear our {info.credit_hold_days}-day hold
-                            before they apply to your invoice. If your friend
-                            refunds inside that window, the credit is reversed.
+                            {t("holdNote", { days: info.credit_hold_days })}
                         </p>
                     </div>
                 )}

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../../globals.css";
 import Link from "next/link";
@@ -38,10 +40,12 @@ export const metadata: Metadata = {
     },
 };
 
-export default function MdxLayout({ children }: { children: React.ReactNode }) {
+export default async function MdxLayout({ children }: { children: React.ReactNode }) {
     // Create any shared layout or styles here
-    return (
-        <html lang="en" suppressHydrationWarning>
+    const locale = await getLocale();
+	return (
+		<NextIntlClientProvider>
+		<html lang={locale} suppressHydrationWarning>
             <head>
                 <script
                     dangerouslySetInnerHTML={{
@@ -79,6 +83,7 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
                 </main>
             </body>
         </html>
+		</NextIntlClientProvider>
 
     )
 }

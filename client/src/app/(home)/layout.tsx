@@ -1,4 +1,6 @@
 import Script from "next/script";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
@@ -41,13 +43,15 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const locale = await getLocale();
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<NextIntlClientProvider>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
 				<script
 					id="theme-script"
@@ -85,5 +89,6 @@ export default function RootLayout({
 				<Toaster position="top-right" richColors duration={10000} />
 			</body>
 		</html>
+		</NextIntlClientProvider>
 	);
 }

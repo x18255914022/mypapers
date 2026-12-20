@@ -1,4 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import "../globals.css";
 import Link from "next/link";
 import { Toaster } from "@/components/ui/sonner";
@@ -14,13 +16,15 @@ const geistMono = Geist_Mono({
     subsets: ["latin"],
 });
 
-export default function LegalLayout({
+export default async function LegalLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return (
-        <html lang="en" suppressHydrationWarning>
+    const locale = await getLocale();
+	return (
+		<NextIntlClientProvider>
+		<html lang={locale} suppressHydrationWarning>
             <head>
                 <script
                     dangerouslySetInnerHTML={{
@@ -58,5 +62,6 @@ export default function LegalLayout({
                 <Toaster />
             </body>
         </html>
+		</NextIntlClientProvider>
     );
 }

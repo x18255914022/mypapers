@@ -8,6 +8,8 @@ import { AuthProvider } from "@/lib/auth";
 
 import { Toaster } from "@/components/ui/sonner";
 import { PostHogProvider, ThemeProvider } from "@/lib/providers";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { SidebarController } from "@/components/utils/SidebarAutoCollapse";
 import Script from "next/script";
 
@@ -48,13 +50,15 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const locale = await getLocale();
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<NextIntlClientProvider>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
 				<script
 					id="theme-script"
@@ -110,5 +114,6 @@ export default function RootLayout({
 				/>
 			</body>
 		</html>
+		</NextIntlClientProvider>
 	);
 }

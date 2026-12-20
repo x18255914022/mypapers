@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../../globals.css";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
@@ -53,13 +55,15 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const locale = await getLocale();
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<NextIntlClientProvider>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
 				<script
 					id="theme-script"
@@ -123,5 +127,6 @@ export default function RootLayout({
 				/>
 			</body>
 		</html>
+		</NextIntlClientProvider>
 	);
 }

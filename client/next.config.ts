@@ -1,5 +1,6 @@
 import remarkGfm from 'remark-gfm'
 import createMDX from '@next/mdx'
+import createNextIntlPlugin from 'next-intl/plugin'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -50,5 +51,9 @@ const withMDX = createMDX({
     }
 })
 
+// next-intl resolves its request config (locale + messages) at build time.
+// Default path is src/i18n/request.ts, which matches this project.
+const withNextIntl = createNextIntlPlugin()
+
 // Merge MDX config with Next.js config
-export default withMDX(nextConfig)
+export default withMDX(withNextIntl(nextConfig))

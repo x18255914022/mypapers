@@ -21,7 +21,6 @@ interface AuthContextType {
 	user: User | null;
 	loading: boolean;
 	error: string | null;
-	login: () => Promise<void>;
 	logout: (allDevices?: boolean) => Promise<void>;
 }
 
@@ -79,30 +78,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		checkAuth();
 	}, []);
 
-	// Start Google login flow
-	const login = async () => {
-		try {
-			setLoading(true);
-			const response = await fetchFromApi('/api/auth/google/login');
-			if (response.auth_url) {
-				// Store the page the user was trying to reach as the post-login
-				// return location. RequireAuth redirects unauthenticated users to
-				// /login?returnTo=<path>, so prefer that param; fall back to the
-				// current path for users who opened /login directly.
-				const params = new URLSearchParams(window.location.search);
-				const returnTo = params.get('returnTo') || window.location.pathname;
-				localStorage.setItem('returnTo', returnTo);
-				// Redirect to Google OAuth
-				window.location.href = response.auth_url;
-			}
-		} catch (err) {
-			console.error('Login failed:', err);
-			setError('Failed to start login process');
-		} finally {
-			setLoading(false);
-		}
-	};
-
 	// Logout user
 	const logout = async (allDevices = false) => {
 		try {
@@ -119,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	if (!loading && user?.is_blocked) {
 		return (
-			<AuthContext.Provider value={{ user, loading, error, login, logout }}>
+			<AuthContext.Provider value={{ user, loading, error, logout }}>
 				<div className="flex items-center justify-center h-screen p-4">
 					<div className="w-full max-w-lg text-center space-y-4">
 						<div className="mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-900/30 p-4 w-fit">
@@ -150,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	}
 
 	return (
-		<AuthContext.Provider value={{ user, loading, error, login, logout }}>
+		<AuthContext.Provider value={{ user, loading, error, logout }}>
 			{children}
 		</AuthContext.Provider>
 	);

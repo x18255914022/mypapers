@@ -42,7 +42,7 @@ Python 3.12+ with [uv](https://docs.astral.sh/uv/), Node.js + Yarn, PostgreSQL, 
 | `CELERY_API_URL`                                                                         | server                                                    |
 | `JOBS_INTERNAL_SECRET`                                                                   | server + jobs, the same value                             |
 | `WEBHOOK_BASE_URL`                                                                       | jobs                                                      |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`                        | server                                                    |
+| `RESEND_API_KEY`, `FROM_EMAIL`                                                            | server — email code sign-in delivery (Resend); the address must be verified in Resend |
 | `CLIENT_DOMAIN`, `API_DOMAIN`                                                            | server (`http://localhost:3000`, `http://localhost:8000`) |
 | `NEXT_PUBLIC_API_URL`                                                                    | client                                                    |
 

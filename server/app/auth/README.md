@@ -4,30 +4,20 @@ This directory contains the authentication system for the application.
 
 ## Setup
 
-1. Create a Google OAuth Client ID:
-
-   a. Go to the [Google Cloud Console](https://console.cloud.google.com/)
-   b. Create a new project (or use an existing one)
-   c. Navigate to "APIs & Services" > "Credentials"
-   d. Click "Create Credentials" > "OAuth client ID"
-   e. Select "Web application" as the application type
-   f. Add the following Authorized redirect URIs:
-      - `http://localhost:8000/api/auth/google/callback` (for development)
-      - `https://yourdomain.com/api/auth/google/callback` (for production)
-   g. Click "Create" and note your Client ID and Client Secret
-
-2. Add the following environment variables to your `.env` file:
+Sign-in is email verification codes (no password). The app sends a 6-digit code
+through Resend, so configure:
 
 ```
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_REDIRECT_URI=http://localhost:8000/api/auth/google/callback
+# Email sign-in delivery
+RESEND_API_KEY=your_resend_api_key
+FROM_EMAIL=you@yourdomain.com
 
 # Session settings
 SESSION_COOKIE_DOMAIN=localhost  # Optional, only needed for production
 SECURE_COOKIES=false  # Set to true in production
 ```
+
+The address must be verified in Resend before codes can be delivered.
 
 3. Run migrations to create the auth tables:
 
@@ -38,7 +28,7 @@ python -m app.scripts.run_migrations
 ## How it Works
 
 1. The auth system uses cookies and Bearer tokens for authentication
-2. Google OAuth is implemented for authentication
+2. Users sign in with an emailed verification code
 3. User sessions are stored in the database for security
 4. The system is designed to be extensible for additional OAuth providers
 
@@ -64,9 +54,9 @@ async def admin_route(current_user: CurrentUser = Depends(get_admin_user)):
 
 ## Frontend Integration
 
-1. On the frontend, redirect users to `/api/auth/google/login` to begin authentication
-2. Google will redirect to our callback URL which will set the session cookie
-3. After successful authentication, the user will be redirected to `/auth/callback` on the frontend
+1. On the frontend, post the user's email to `/api/auth/email/signin` to begin authentication
+2. The user enters the 6-digit code at `/api/auth/email/verify`, which sets the session cookie
+3. After successful authentication, the browser lands on `/auth/callback?success=true`
 4. Use `/api/me` endpoint to retrieve current user information
 
 ## Logging Out
@@ -102,7 +92,7 @@ ZOTERO_REDIRECT_URI=http://localhost:8000/api/auth/zotero/callback
 
 ### Manual Test
 
-1. Log in via Google or email.
+1. Log in via email.
 2. `GET /api/auth/zotero/connect` with your session cookie.
 3. Open `auth_url` in a browser and approve access on Zotero.
 4. Confirm redirect to `/settings?zotero=connected`.

@@ -39,6 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { fetchFromApi } from "@/lib/api";
 import { ShimmerButton } from "./magicui/shimmer-button";
 import { useAuth } from "@/lib/auth";
+import { useTranslations } from "next-intl";
 
 // Airtable-style color palette
 const colorPalettes = {
@@ -146,27 +147,55 @@ const referralSourceOptions = [
 
 const readingFrequencyOptions = ["0", "1-5 papers", "6-10 papers", "11-20 papers", "21+ papers"];
 
-const formSchema = z.object({
-	name: z.string().min(2, {
-		message: "Name must be at least 2 characters.",
-	}),
-	email: z.email({
-		message: "Please enter a valid email address.",
-	}),
-	company: z.string().optional(),
-	researchFields: z.array(z.string()).min(1),
-	researchFieldsOther: z.string().optional(),
-	jobTitles: z.array(z.string()).min(1),
-	jobTitlesOther: z.string().optional(),
-	readingFrequency: z.string(),
-	referralSource: z.string().min(1),
-	referralSourceOther: z.string().optional(),
-});
+// Maps the (API-stable English) reading frequency value to its translated label.
+const freqKeyByValue: Record<string, string> = {
+	"0": "freq0",
+	"1-5 papers": "freq1to5",
+	"6-10 papers": "freq6to10",
+	"11-20 papers": "freq11to20",
+	"21+ papers": "freq21plus",
+};
+
+// Maps the (API-stable English) referral source value to its translated label.
+const referralKeyByValue: Record<string, string> = {
+	"Recommendation from Friend / Colleague": "referralFriend",
+	"Search Engine (Google, Bing)": "referralSearch",
+	"Social Media (LinkedIn, Twitter)": "referralLinkedIn",
+	"Social Media (Reddit)": "referralReddit",
+	"Social Media (TikTok)": "referralTikTok",
+	"Social Media (YouTube)": "referralYouTube",
+	"Blog Post or Article": "referralBlog",
+	"Conference / Webinar / Workshop": "referralConference",
+	"University / Institution Resource": "referralUniversity",
+	"AI Recommendation (Copilot, ChatGPT)": "referralAI",
+	"Other": "referralOther",
+};
+
+// Schema is built inside the component: validation messages need translations.
+
 
 export function OPOnboarding() {
 	const router = useRouter();
+	const t = useTranslations("onboarding");
 	const [isLoading, setIsLoading] = React.useState(false);
 	const { user } = useAuth();
+
+	const formSchema = z.object({
+		name: z.string().min(2, {
+			message: t("nameError"),
+		}),
+		email: z.email({
+			message: t("emailError"),
+		}),
+		company: z.string().optional(),
+		researchFields: z.array(z.string()).min(1),
+		researchFieldsOther: z.string().optional(),
+		jobTitles: z.array(z.string()).min(1),
+		jobTitlesOther: z.string().optional(),
+		readingFrequency: z.string(),
+		referralSource: z.string().min(1),
+		referralSourceOther: z.string().optional(),
+	});
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -209,7 +238,7 @@ export function OPOnboarding() {
 				body: JSON.stringify(payload),
 			});
 
-			toast.success("Profile complete! Welcome to Open Paper.");
+			toast.success(t("toastSuccess"));
 			const returnTo = localStorage.getItem('returnTo') || '/';
 			localStorage.removeItem('returnTo');
 			router.push(returnTo);
@@ -218,7 +247,7 @@ export function OPOnboarding() {
 			if (error instanceof Error) {
 				toast.error(error.message);
 			} else {
-				toast.error("An unknown error occurred.");
+				toast.error(t("toastUnknownError"));
 			}
 		} finally {
 			setIsLoading(false);
@@ -233,7 +262,7 @@ export function OPOnboarding() {
 					name="name"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Name</FormLabel>
+							<FormLabel>{t("name")}</FormLabel>
 							<FormControl>
 								<Input placeholder="Richard Feynman" {...field} />
 							</FormControl>
@@ -246,7 +275,7 @@ export function OPOnboarding() {
 					name="email"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Work or University Email</FormLabel>
+							<FormLabel>{t("email")}</FormLabel>
 							<FormControl>
 								<Input placeholder="feynman@mit.edu" {...field} />
 							</FormControl>
@@ -259,7 +288,7 @@ export function OPOnboarding() {
 					name="company"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Company or Institution</FormLabel>
+							<FormLabel>{t("company")}</FormLabel>
 							<FormControl>
 								<Input placeholder="Los Alamos National Laboratory" {...field} />
 							</FormControl>
@@ -272,9 +301,9 @@ export function OPOnboarding() {
 					name="researchFields"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Primary field of research</FormLabel>
+							<FormLabel>{t("researchFieldLabel")}</FormLabel>
 							<FormDescription>
-								Which of the following best describes your main area of research? You can select multiple.
+								{t("researchFieldDescription")}
 							</FormDescription>
 							<Popover>
 								<PopoverTrigger asChild>
@@ -313,7 +342,7 @@ export function OPOnboarding() {
 														);
 													})
 												) : (
-													"Select your fields"
+													t("selectFields")
 												)}
 											</div>
 											<ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 self-start mt-1" />
@@ -322,9 +351,9 @@ export function OPOnboarding() {
 								</PopoverTrigger>
 								<PopoverContent className="w-full p-0">
 									<Command>
-										<CommandInput placeholder="Search fields..." />
+										<CommandInput placeholder={t("searchFields")} />
 										<CommandList>
-											<CommandEmpty>No results found.</CommandEmpty>
+											<CommandEmpty>{t("noResults")}</CommandEmpty>
 											<CommandGroup>
 												{researchFields.map((option) => (
 													<CommandItem
@@ -368,9 +397,9 @@ export function OPOnboarding() {
 						name="researchFieldsOther"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel>If other, please specify</FormLabel>
+								<FormLabel>{t("specifyOther")}</FormLabel>
 								<FormControl>
-									<Input placeholder="Your field of research" {...field} />
+									<Input placeholder={t("fieldPlaceholder")} {...field} />
 								</FormControl>
 								<FormMessage />
 							</FormItem>
@@ -382,9 +411,9 @@ export function OPOnboarding() {
 					name="jobTitles"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>What is your job title?</FormLabel>
+							<FormLabel>{t("jobLabel")}</FormLabel>
 							<FormDescription>
-								Which of the following best describes your job title? You can select multiple.
+								{t("jobDescription")}
 							</FormDescription>
 							<Popover>
 								<PopoverTrigger asChild>
@@ -423,7 +452,7 @@ export function OPOnboarding() {
 														);
 													})
 												) : (
-													"Select your job title(s)"
+													t("selectJobs")
 												)}
 											</div>
 											<ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 self-start mt-1" />
@@ -432,9 +461,9 @@ export function OPOnboarding() {
 								</PopoverTrigger>
 								<PopoverContent className="w-full p-0">
 									<Command>
-										<CommandInput placeholder="Search job titles..." />
+										<CommandInput placeholder={t("searchJobs")} />
 										<CommandList>
-											<CommandEmpty>No results found.</CommandEmpty>
+											<CommandEmpty>{t("noResults")}</CommandEmpty>
 											<CommandGroup>
 												{jobTitles.map((option) => (
 													<CommandItem
@@ -478,9 +507,9 @@ export function OPOnboarding() {
 						name="jobTitlesOther"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel>If other, please specify</FormLabel>
+								<FormLabel>{t("specifyOther")}</FormLabel>
 								<FormControl>
-									<Input placeholder="Your job title" {...field} />
+									<Input placeholder={t("jobPlaceholder")} {...field} />
 								</FormControl>
 								<FormMessage />
 							</FormItem>
@@ -492,7 +521,7 @@ export function OPOnboarding() {
 					name="readingFrequency"
 					render={({ field }) => (
 						<FormItem className="space-y-3">
-							<FormLabel>How many papers do you read in a typical week?</FormLabel>
+							<FormLabel>{t("frequencyLabel")}</FormLabel>
 							<FormControl>
 								<RadioGroup
 									onValueChange={field.onChange}
@@ -505,7 +534,7 @@ export function OPOnboarding() {
 												<RadioGroupItem value={option} />
 											</FormControl>
 											<FormLabel className="font-normal">
-												{option}
+												{t(freqKeyByValue[option])}
 											</FormLabel>
 										</FormItem>
 									))}
@@ -520,11 +549,11 @@ export function OPOnboarding() {
 					name="referralSource"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>How did you hear about Open Paper?</FormLabel>
+							<FormLabel>{t("referralLabel")}</FormLabel>
 							<Select onValueChange={field.onChange} defaultValue={field.value}>
 								<FormControl>
 									<SelectTrigger>
-										<SelectValue placeholder="Select a source" />
+										<SelectValue placeholder={t("selectSource")} />
 									</SelectTrigger>
 								</FormControl>
 								<SelectContent>
@@ -535,7 +564,7 @@ export function OPOnboarding() {
 													"w-3 h-3 rounded-full mr-2 border",
 													option.color
 												)} />
-												{option.label}
+												{t(referralKeyByValue[option.value])}
 											</div>
 										</SelectItem>
 									))}
@@ -551,9 +580,9 @@ export function OPOnboarding() {
 						name="referralSourceOther"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel>If other, please specify</FormLabel>
+								<FormLabel>{t("specifyOther")}</FormLabel>
 								<FormControl>
-									<Input placeholder="Your source" {...field} />
+									<Input placeholder={t("sourcePlaceholder")} {...field} />
 								</FormControl>
 								<FormMessage />
 							</FormItem>
@@ -561,7 +590,7 @@ export function OPOnboarding() {
 					/>
 				)}
 				<ShimmerButton type="submit" disabled={isLoading} className="text-white dark:text-white float-right py-2">
-					{isLoading ? "Booting up..." : "Ready"}
+					{isLoading ? t("submitLoading") : t("submitReady")}
 				</ShimmerButton>
 			</form>
 		</Form>

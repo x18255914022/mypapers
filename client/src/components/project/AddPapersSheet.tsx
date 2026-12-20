@@ -44,6 +44,7 @@ import {
     useSubscription,
 } from "@/hooks/useSubscription";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
+import { useTranslations } from "next-intl";
 
 const refusalMessage = (err: unknown): string | null =>
     err instanceof ApiError && err.status === 403 ? err.message : null;
@@ -52,6 +53,7 @@ const refusalMessage = (err: unknown): string | null =>
 // import from URL — with per-project and per-plan limit handling. Opened from
 // anywhere in the workspace via setAddPapersOpen.
 export function AddPapersSheet() {
+    const t = useTranslations("addPapers");
     const {
         projectId,
         papers,
@@ -86,7 +88,7 @@ export function AddPapersSheet() {
 
     const handleOpenChange = (isOpen: boolean) => {
         if (isOpen && isAtPaperHardLimit) {
-            toast.error(`This project has reached the maximum of ${paperHardLimit} papers. Remove some papers before adding more.`);
+            toast.error(t("projectMaxPapers", { max: paperHardLimit ?? 0 }));
             return;
         }
         setAddPapersOpen(isOpen);
@@ -97,7 +99,7 @@ export function AddPapersSheet() {
 
     const handleFileSelect = async (files: File[]) => {
         if (isAtPaperHardLimit) {
-            toast.error(`This project has reached the maximum of ${paperHardLimit} papers. Remove some papers before adding more.`);
+            toast.error(t("projectMaxPapers", { max: paperHardLimit ?? 0 }));
             return;
         }
         if (isPaperUploadAtLimit(subscription)) {
@@ -105,7 +107,7 @@ export function AddPapersSheet() {
             return;
         }
         if (remainingPaperSlots !== null && files.length > remainingPaperSlots) {
-            toast.error(`You can only add ${remainingPaperSlots} more paper${remainingPaperSlots === 1 ? "" : "s"} to this project (limit: ${paperHardLimit}).`);
+            toast.error(t("slotsOnly", { count: remainingPaperSlots, limit: paperHardLimit ?? 0 }));
             return;
         }
         setUploadError(null);
@@ -126,7 +128,7 @@ export function AddPapersSheet() {
             } catch (err) {
                 console.error(err);
                 const refusal = refusalMessage(err);
-                toast.error(refusal ?? `Couldn't upload ${file.name}. Try again.`);
+                toast.error(refusal ?? t("uploadFailed", { name: file.name }));
                 if (refusal) break;
             }
         }
@@ -135,7 +137,7 @@ export function AddPapersSheet() {
 
     const handlePdfUrl = async (url: string) => {
         if (isAtPaperHardLimit) {
-            toast.error(`This project has reached the maximum of ${paperHardLimit} papers. Remove some papers before adding more.`);
+            toast.error(t("projectMaxPapers", { max: paperHardLimit ?? 0 }));
             setIsUrlDialogOpen(false);
             return;
         }
@@ -151,7 +153,7 @@ export function AddPapersSheet() {
             setAddPapersOpen(false);
         } catch (serverError) {
             console.error("Both client and server-side fetches failed:", serverError);
-            setUploadError(refusalMessage(serverError) ?? `Failed to upload file from url: ${url}. Please try again.`);
+            setUploadError(refusalMessage(serverError) ?? t("urlUploadFailed", { url }));
         } finally {
             setIsUploading(false);
             setIsUrlDialogOpen(false);
@@ -167,13 +169,13 @@ export function AddPapersSheet() {
     };
 
     const viewTitle =
-        view === "upload" ? "Upload Papers" : view === "library" ? "Add from Library" : "Add Papers";
+        view === "upload" ? t("titleUpload") : view === "library" ? t("titleLibrary") : t("titleInitial");
     const viewDescription =
         view === "upload"
-            ? "Uploads go to your library and are added to this project."
+            ? t("descUpload")
             : view === "library"
-                ? "Choose from papers already in your library."
-                : "Bring papers into this project.";
+                ? t("descLibrary")
+                : t("descInitial");
 
     return (
         <>
@@ -187,7 +189,7 @@ export function AddPapersSheet() {
                                     size="icon"
                                     className="-ml-2 h-7 w-7"
                                     onClick={() => setView("initial")}
-                                    aria-label="Back"
+                                    aria-label={t("back")}
                                 >
                                     <ArrowLeft className="h-4 w-4" />
                                 </Button>
@@ -198,7 +200,7 @@ export function AddPapersSheet() {
                             {viewDescription}{" "}
                             {paperHardLimit !== null && (
                                 <span className="text-muted-foreground/70">
-                                    {currentPaperCount} / {paperHardLimit} papers in this project.
+                                    {t("papersInProject", { current: currentPaperCount, max: paperHardLimit })}
                                 </span>
                             )}
                         </p>
@@ -209,10 +211,13 @@ export function AddPapersSheet() {
                             <div className={`mb-4 flex items-start gap-2 rounded-lg border p-3 text-sm ${isAtPaperHardLimit ? 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300'}`}>
                                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                                 {isAtPaperHardLimit ? (
-                                    <p>You&apos;ve reached the maximum of {paperHardLimit} papers. Remove papers to add more.</p>
+                                    <p>{t("hardLimitWarning", { max: paperHardLimit ?? 0 })}</p>
                                 ) : (
                                     <p>
-                                        {remainingPaperSlots} slot{remainingPaperSlots === 1 ? "" : "s"} left. Large paper counts may impact response quality. <Link href="/pricing" className="font-medium underline">See plans</Link> for higher limits.
+                                        {t.rich("softLimitWarning", {
+                                            slots: remainingPaperSlots ?? 0,
+                                            plans: (chunks) => <Link href="/pricing" className="font-medium underline">{chunks}</Link>,
+                                        })}
                                     </p>
                                 )}
                             </div>
@@ -230,12 +235,12 @@ export function AddPapersSheet() {
                                             <span className="text-xs font-medium text-blue-600 dark:text-blue-300"><PlusCircle className="h-4 w-4" /></span>
                                         </div>
                                     </div>
-                                    <h3 className="text-lg font-semibold group-hover:text-blue-600 transition-colors">Upload New Papers</h3>
+                                    <h3 className="text-lg font-semibold group-hover:text-blue-600 transition-colors">{t("uploadCardTitle")}</h3>
                                     <p className="text-sm text-gray-500 text-center mt-1">
-                                        Upload PDFs from your computer or URL
+                                        {t("uploadCardDesc")}
                                     </p>
                                     <p className="text-xs mt-2 font-medium">
-                                        Drag &amp; drop or browse →
+                                        {t("uploadCardHint")}
                                     </p>
                                 </button>
                                 <button
@@ -248,12 +253,12 @@ export function AddPapersSheet() {
                                             <span className="text-xs font-medium text-blue-600 dark:text-blue-300"><BookOpen className="h-4 w-4" /></span>
                                         </div>
                                     </div>
-                                    <h3 className="text-lg font-semibold group-hover:text-blue-600 transition-colors">Add from Library</h3>
+                                    <h3 className="text-lg font-semibold group-hover:text-blue-600 transition-colors">{t("libraryCardTitle")}</h3>
                                     <p className="text-sm text-gray-500 text-center mt-1">
-                                        Choose from papers already in your library
+                                        {t("libraryCardDesc")}
                                     </p>
                                     <p className="text-xs mt-2 font-medium">
-                                        Browse existing papers →
+                                        {t("libraryCardHint")}
                                     </p>
                                 </button>
                             </div>
@@ -266,12 +271,12 @@ export function AddPapersSheet() {
                                 {isPaperUploadAtLimit(subscription) && (
                                     <Alert variant="destructive" className="mt-4">
                                         <AlertCircle className="h-4 w-4" />
-                                        <AlertTitle>Upload Limit Reached</AlertTitle>
+                                        <AlertTitle>{t("uploadLimitTitle")}</AlertTitle>
                                         <AlertDescription>
                                             {libraryPaperLimitMessage(subscription)}{" "}
                                             {subscription?.plan !== "team" && (
                                                 <Link href="/pricing" className="font-bold underline">
-                                                    See plans
+                                                    {t("seePlans")}
                                                 </Link>
                                             )}
                                         </AlertDescription>
@@ -291,9 +296,9 @@ export function AddPapersSheet() {
             <Dialog open={isUrlDialogOpen} onOpenChange={setIsUrlDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Import PDF from URL</DialogTitle>
+                        <DialogTitle>{t("urlDialogTitle")}</DialogTitle>
                         <DialogDescription>
-                            Enter the public URL of the PDF you want to upload.
+                            {t("urlDialogDesc")}
                         </DialogDescription>
                     </DialogHeader>
                     <Input
@@ -305,11 +310,11 @@ export function AddPapersSheet() {
                     />
                     <div className="flex justify-end gap-2 mt-4">
                         <Button variant="secondary" onClick={() => setIsUrlDialogOpen(false)}>
-                            Cancel
+                            {t("cancel")}
                         </Button>
                         <Button onClick={handleDialogConfirm} disabled={!pdfUrl || isUploading}>
                             {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Submit
+                            {t("submit")}
                         </Button>
                     </div>
                 </DialogContent>

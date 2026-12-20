@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import { fetchFromApi } from "@/lib/api";
 import { PaperResult, SearchResults } from "@/lib/schema";
 import { useProjects } from "@/hooks/useProjects";
+import { useTranslations } from "next-intl";
+
+// ICU plural helper: picks <base>One/<base>Many by count.
+function plural(t: ReturnType<typeof useTranslations>, base: string, count: number): string {
+    return t(count === 1 ? base + "One" : base + "Many", { count });
+}
 
 // Helper to check if text contains search term
 const textMatchesSearch = (text: string | null | undefined, searchTerm: string): boolean => {
@@ -35,6 +41,7 @@ type SelectableItem =
     | { type: "ask" };
 
 export function HomeSearch() {
+    const t = useTranslations("homeSearch");
     const [query, setQuery] = useState("");
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -224,6 +231,8 @@ export function HomeSearch() {
         }
     }, [isOpen, selectableItems, selectedIndex, handleSelect, handleAskKnowledgeBase]);
 
+    const renderCount = (n: number) => n > 3 ? plural(t, "more", n - 3) : null;
+
     return (
         <div ref={containerRef} className="relative w-full max-w-2xl mx-auto px-4">
             <div className="relative">
@@ -231,7 +240,7 @@ export function HomeSearch() {
                 <Input
                     ref={inputRef}
                     type="text"
-                    placeholder="Search papers, projects, or ask a question..."
+                    placeholder={t("placeholder")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => setIsOpen(true)}
@@ -251,14 +260,14 @@ export function HomeSearch() {
                     {isLoading ? (
                         <div className="flex items-center gap-2 px-4 py-3 text-muted-foreground">
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            <span className="text-sm">Searching...</span>
+                            <span className="text-sm">{t("searching")}</span>
                         </div>
                     ) : hasResults ? (
                         <div ref={resultsRef} className="max-h-[400px] overflow-y-auto">
                             {filteredProjects.length > 0 && (
                                 <div className="p-2">
                                     <p className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                        Projects
+                                        {t("sectionProjects")}
                                     </p>
                                     {filteredProjects.map((project, idx) => (
                                         <button
@@ -284,7 +293,7 @@ export function HomeSearch() {
                             {papers.length > 0 && (
                                 <div className="p-2 border-t">
                                     <p className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                        Papers
+                                        {t("sectionPapers")}
                                     </p>
                                     {papers.map((paper, idx) => {
                                         const itemIndex = filteredProjects.length + idx;
@@ -308,11 +317,11 @@ export function HomeSearch() {
                                                 >
                                                     <FileText className="h-4 w-4 text-blue-500 flex-shrink-0" />
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="font-medium truncate">{paper.title || "Untitled Paper"}</p>
+                                                        <p className="font-medium truncate">{paper.title || t("untitledPaper")}</p>
                                                         {paper.authors && paper.authors.length > 0 && (
                                                             <p className="text-sm text-muted-foreground truncate">
                                                                 {paper.authors.slice(0, 2).join(", ")}
-                                                                {paper.authors.length > 2 && " et al."}
+                                                                {paper.authors.length > 2 && t("etAl")}
                                                             </p>
                                                         )}
                                                         {/* Match indicator */}
@@ -321,13 +330,13 @@ export function HomeSearch() {
                                                                 {matchingHighlights.length > 0 && (
                                                                     <span className="text-xs text-yellow-600 dark:text-yellow-400 flex items-center gap-1">
                                                                         <Highlighter className="h-3 w-3" />
-                                                                        <span>{matchingHighlights.length} highlight{matchingHighlights.length !== 1 ? 's' : ''}</span>
+                                                                        <span>{plural(t, "highlights", matchingHighlights.length)}</span>
                                                                     </span>
                                                                 )}
                                                                 {matchingAnnotations.length > 0 && (
                                                                     <span className="text-xs text-blue-600 dark:text-blue-400 flex items-center gap-1">
                                                                         <MessageSquareText className="h-3 w-3" />
-                                                                        <span>{matchingAnnotations.length} note{matchingAnnotations.length !== 1 ? 's' : ''}</span>
+                                                                        <span>{plural(t, "notes", matchingAnnotations.length)}</span>
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -373,14 +382,14 @@ export function HomeSearch() {
                                                                 </div>
                                                                 {highlight.page_number && (
                                                                     <p className="text-xs text-muted-foreground mt-1 ml-5">
-                                                                        Page {highlight.page_number}
+                                                                        {t("pageLabel", { page: highlight.page_number })}
                                                                     </p>
                                                                 )}
                                                             </button>
                                                         ))}
                                                         {matchingHighlights.length > 3 && (
                                                             <p className="text-xs text-muted-foreground ml-5">
-                                                                +{matchingHighlights.length - 3} more
+                                                                {renderCount(matchingHighlights.length)}
                                                             </p>
                                                         )}
                                                         {matchingAnnotations.slice(0, 3).map((annotation) => (
@@ -404,7 +413,7 @@ export function HomeSearch() {
                                                         ))}
                                                         {matchingAnnotations.length > 3 && (
                                                             <p className="text-xs text-muted-foreground ml-5">
-                                                                +{matchingAnnotations.length - 3} more
+                                                                {renderCount(matchingAnnotations.length)}
                                                             </p>
                                                         )}
                                                     </div>
@@ -427,7 +436,7 @@ export function HomeSearch() {
                                         >
                                             <Search className="h-4 w-4 text-primary flex-shrink-0" />
                                             <div className="min-w-0 flex-1">
-                                                <p className="font-medium">Ask your knowledge base</p>
+                                                <p className="font-medium">{t("askKb")}</p>
                                                 <p className="text-sm text-muted-foreground truncate">
                                                     &quot;{query}&quot;
                                                 </p>
@@ -440,7 +449,7 @@ export function HomeSearch() {
                     ) : hasSearched ? (
                         <div className="py-6 px-4">
                             <p className="text-center text-muted-foreground mb-4">
-                                No results found for &quot;{query}&quot;
+                                {t("noResults", { query })}
                             </p>
                             <button
                                 onClick={() => {
@@ -452,7 +461,7 @@ export function HomeSearch() {
                             >
                                 <Search className="h-5 w-5 text-primary flex-shrink-0" />
                                 <div className="min-w-0 flex-1">
-                                    <p className="font-medium text-foreground">Ask your knowledge base</p>
+                                    <p className="font-medium text-foreground">{t("askKb")}</p>
                                     <p className="text-sm text-muted-foreground truncate">
                                         &quot;{query}&quot;
                                     </p>

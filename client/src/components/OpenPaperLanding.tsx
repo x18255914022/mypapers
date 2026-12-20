@@ -27,6 +27,7 @@ import {
     Table2,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useTranslations } from "next-intl";
 import { useIsDarkMode } from "@/hooks/useDarkMode";
 import Image from "next/image";
 import Link from "next/link";
@@ -54,6 +55,7 @@ const logos = [
 
 export default function OpenPaperLanding() {
     const isMobile = useIsMobile();
+    const t = useTranslations("landing");
     const { darkMode } = useIsDarkMode();
     const mobileAndDark = isMobile && darkMode;
 
@@ -78,29 +80,29 @@ export default function OpenPaperLanding() {
                 {/* Desktop Navigation */}
                 <nav className="hidden md:flex gap-4 sm:gap-6 items-center">
                     <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors text-muted-foreground">
-                        Features
+                        {t("navFeatures")}
                     </Link>
                     <Link
                         href="#open-source"
                         className="text-sm font-medium hover:text-primary transition-colors text-muted-foreground"
                     >
-                        Open Source
+                        {t("navOpenSource")}
                     </Link>
                     <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors text-muted-foreground">
-                        About
+                        {t("navAbout")}
                     </Link>
                     <Link href="/pricing" className="text-sm font-medium hover:text-primary transition-colors text-muted-foreground">
-                        Pricing
+                        {t("navPricing")}
                     </Link>
                     <Link href="/blog" className="text-sm font-medium hover:text-primary transition-colors text-muted-foreground">
-                        Blog
+                        {t("navBlog")}
                     </Link>
                     <Button
                         variant="outline"
                         size="sm"
                         asChild
                     >
-                        <Link href="/login">Sign In</Link>
+                        <Link href="/login">{t("signIn")}</Link>
                     </Button>
                 </nav>
 
@@ -109,7 +111,7 @@ export default function OpenPaperLanding() {
                     <SheetTrigger asChild>
                         <Button variant="ghost" size="sm" className="md:hidden">
                             <Menu className="h-5 w-5" />
-                            <span className="sr-only">Toggle menu</span>
+                            <span className="sr-only">{t("toggleMenu")}</span>
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="right" className="p-4">
@@ -119,21 +121,21 @@ export default function OpenPaperLanding() {
                                 className="text-lg font-medium hover:text-primary transition-colors text-muted-foreground"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
-                                Features
+                                {t("navFeatures")}
                             </Link>
                             <Link
                                 href="#open-source"
                                 className="text-lg font-medium hover:text-primary transition-colors text-muted-foreground"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
-                                Open Source
+                                {t("navOpenSource")}
                             </Link>
                             <Link
                                 href="#about"
                                 className="text-lg font-medium hover:text-primary transition-colors text-muted-foreground"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
-                                About
+                                {t("navAbout")}
                             </Link>
                             <Button
                                 variant="outline"
@@ -141,14 +143,14 @@ export default function OpenPaperLanding() {
                                 asChild
                                 className="mt-4"
                             >
-                                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
+                                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>{t("signIn")}</Link>
                             </Button>
                             <Link
                                 href="/pricing"
                                 className="text-lg font-medium hover:text-primary transition-colors text-muted-foreground"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
-                                Pricing
+                                {t("navPricing")}
                             </Link>
                         </nav>
                     </SheetContent>
@@ -165,23 +167,23 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-2">
                                     <Badge variant="secondary" className="w-fit bg-accent/20 text-primary border-primary/30">
                                         <Shield className="w-3 h-3 mr-1" />
-                                        Research-Grade AI
+                                        {t("heroBadge")}
                                     </Badge>
                                     <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                                        Read Research Papers,{" "}
+                                        {t("heroTitle1")}{" "}
                                         <span className="text-primary">
-                                            Supercharged with AI
+                                            {t("heroTitle2")}
                                         </span>
                                     </h1>
                                     <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                                        Read, annotate, and understand papers. Use an AI assistant with contextual citations for responses you can trust.
+                                        {t("heroSubtitle")}
                                     </p>
                                 </div>
                                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                                     <Button size="lg" className="bg-blue-500 hover:bg-blue-600 w-full min-[400px]:w-auto" asChild>
                                         <Link href="/login">
                                             <Upload className="w-4 h-4 mr-2" />
-                                            Upload a Paper
+                                            {t("heroUpload")}
                                         </Link>
                                     </Button>
                                     <Button
@@ -192,22 +194,22 @@ export default function OpenPaperLanding() {
                                     >
                                         <Link href="#demo">
                                             <Volume2 className="w-4 h-4 mr-2" />
-                                            Watch Demo
+                                            {t("heroWatchDemo")}
                                         </Link>
                                     </Button>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
                                     <div className="flex items-center gap-1">
                                         <Library className="w-4 h-4 text-primary" />
-                                        Personal library
+                                        {t("heroPersonalLibrary")}
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <Quote className="w-4 h-4 text-primary" />
-                                        Grounded citations
+                                        {t("heroGroundedCitations")}
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <GitBranch className="w-4 h-4 text-primary" />
-                                        Open source
+                                        {t("heroOpenSource")}
                                     </div>
                                 </div>
                             </div>
@@ -221,14 +223,14 @@ export default function OpenPaperLanding() {
                                         <div className="space-y-4">
                                             <div className="flex items-center gap-2 text-primary">
                                                 <FileText className="w-5 h-5" />
-                                                <span className="text-sm font-mono">Processing: &ldquo;Attention Is All You Need&rdquo;</span>
+                                                <span className="text-sm font-mono">{t("processingPaper")}</span>
                                             </div>
                                             <div className="space-y-2">
                                                 <div className="text-xs text-muted-foreground">
-                                                    <p>✓ Paper analyzed</p>
-                                                    <p>✓ 47 citations verified</p>
-                                                    <p>✓ Audio summary ready</p>
-                                                    <p>✓ Annotations created</p>
+                                                    <p>{t("checkAnalyzed")}</p>
+                                                    <p>{t("checkCitations")}</p>
+                                                    <p>{t("checkAudio")}</p>
+                                                    <p>{t("checkAnnotations")}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -245,10 +247,10 @@ export default function OpenPaperLanding() {
                     <div className="container px-4 md:px-6 max-w-6xl mx-auto">
                         <div className="text-center mb-12">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-                                Trusted by <span className="text-primary">Researchers</span>
+                                {t("trustedTitle1")} <span className="text-primary">{t("trustedTitle2")}</span>
                             </h2>
                             <p className="mt-4 text-muted-foreground md:text-lg max-w-3xl mx-auto">
-                                Used by PhD students, academics, and industry researchers from these leading institutions.
+                                {t("trustedSubtitle")}
                             </p>
                         </div>
 
@@ -273,7 +275,7 @@ export default function OpenPaperLanding() {
 
                         <div className="mt-12 text-center">
                             <p className="text-sm text-muted-foreground italic">
-                                Join thousands of researchers accelerating their work with Open Paper
+                                {t("trustedJoin")}
                             </p>
                         </div>
                     </div>
@@ -285,10 +287,10 @@ export default function OpenPaperLanding() {
                     <div className="container px-4 md:px-6 max-w-6xl mx-auto">
                         <div className="text-center mb-12">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl mb-4">
-                                See Open Paper in Action
+                                {t("demoTitle")}
                             </h2>
                             <p className="text-muted-foreground md:text-lg max-w-2xl mx-auto">
-                                Watch how Open Paper transforms your research workflow with AI-powered insights and annotations.
+                                {t("demoSubtitle")}
                             </p>
                         </div>
                         <div className="w-full max-w-4xl mx-auto">
@@ -296,7 +298,7 @@ export default function OpenPaperLanding() {
                                 <iframe
                                     className="absolute top-0 left-0 w-full h-full"
                                     src="https://www.youtube.com/embed/xBwzPyMO8ZM?si=wfMyBLyjaUXAXScA"
-                                    title="A personalized research assistant for your literature review"
+                                    title={t("demoVideoTitle")}
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                     referrerPolicy="strict-origin-when-cross-origin"
                                     allowFullScreen
@@ -312,10 +314,10 @@ export default function OpenPaperLanding() {
                     <div className="container px-4 md:px-6 max-w-6xl mx-auto">
                         <div className="text-center mb-12">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-                                Common Research <span className="text-primary">Challenges</span>
+                                {t("painTitle1")} <span className="text-primary">{t("painTitle2")}</span>
                             </h2>
                             <p className="mt-4 text-muted-foreground md:text-lg max-w-2xl mx-auto">
-                                We built Open Paper to solve the practical problems researchers face every day.
+                                {t("painSubtitle")}
                             </p>
                         </div>
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -325,12 +327,11 @@ export default function OpenPaperLanding() {
                                 </div>
                                 <CardHeader className="relative z-10">
                                     <Clock className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Time Constraints</CardTitle>
+                                    <CardTitle>{t("painTimeTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent className="relative z-10">
                                     <p className="text-muted-foreground">
-                                        Reading 100+ papers takes weeks. Deadlines don&rsquo;t wait. You need efficient ways to process literature
-                                        without missing key insights.
+                                        {t("painTimeText")}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -340,12 +341,11 @@ export default function OpenPaperLanding() {
                                 </div>
                                 <CardHeader className="relative z-10">
                                     <Search className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Information Overload</CardTitle>
+                                    <CardTitle>{t("painOverloadTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent className="relative z-10">
                                     <p className="text-muted-foreground">
-                                        Thousands of papers published daily. Hard to separate relevant studies from noise. Manual screening
-                                        is exhausting and error-prone.
+                                        {t("painOverloadText")}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -355,12 +355,11 @@ export default function OpenPaperLanding() {
                                 </div>
                                 <CardHeader className="relative z-10">
                                     <Brain className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Citation Management</CardTitle>
+                                    <CardTitle>{t("painCitationTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent className="relative z-10">
                                     <p className="text-muted-foreground">
-                                        Keeping track of sources, page numbers, and exact quotes. Academic integrity requires precise
-                                        attribution that&rsquo;s easy to lose track of.
+                                        {t("painCitationText")}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -374,10 +373,10 @@ export default function OpenPaperLanding() {
                     <div className="container px-4 md:px-6 max-w-6xl mx-auto">
                         <div className="text-center mb-12">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-                                Powerful Features in <span className="text-primary">Action</span>
+                                {t("featuresTitle1")} <span className="text-primary">{t("featuresTitle2")}</span>
                             </h2>
                             <p className="mt-4 text-muted-foreground md:text-lg max-w-2xl mx-auto">
-                                See how Open Paper transforms your research workflow with these key capabilities.
+                                {t("featuresSubtitle")}
                             </p>
                         </div>
 
@@ -387,25 +386,24 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-4">
                                     <Badge variant="outline" className="w-fit border-blue-500/30 text-blue-500">
                                         <FileText className="w-3 h-3 mr-1" />
-                                        Deep Reading
+                                        {t("deepReadingBadge")}
                                     </Badge>
-                                    <h3 className="text-2xl font-bold">Read Papers Side-by-Side with AI</h3>
+                                    <h3 className="text-2xl font-bold">{t("deepReadingTitle")}</h3>
                                     <p className="text-muted-foreground">
-                                        Never lose context while reading. Our split-pane interface keeps your paper and AI chat
-                                        visible simultaneously, making it easy to ask questions and get instant, cited responses.
+                                        {t("deepReadingText")}
                                     </p>
                                     <ul className="space-y-2 text-sm">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Seamless paper-chat integration</span>
+                                            <span>{t("deepReadingLi1")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Context-aware AI responses</span>
+                                            <span>{t("deepReadingLi2")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Maintain reading flow</span>
+                                            <span>{t("deepReadingLi3")}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -414,7 +412,7 @@ export default function OpenPaperLanding() {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="https://assets.khoj.dev/op_home/two_pane_view.png"
-                                        alt="Deep paper reading with AI assistance"
+                                        alt={t("deepReadingAlt")}
                                         className="relative rounded-lg shadow-lg border border-border w-full h-auto"
                                     />
                                 </div>
@@ -425,25 +423,24 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-4">
                                     <Badge variant="outline" className="w-fit border-blue-500/30 text-blue-500">
                                         <MessageSquareText className="w-3 h-3 mr-1" />
-                                        Grounded Responses
+                                        {t("citationsBadge")}
                                     </Badge>
-                                    <h3 className="text-2xl font-bold">Trust Every AI Response</h3>
+                                    <h3 className="text-2xl font-bold">{t("citationsTitle")}</h3>
                                     <p className="text-muted-foreground">
-                                        Every AI answer includes precise citations that link back to specific sections in your paper.
-                                        Click any citation to jump directly to the source material for verification.
+                                        {t("citationsText")}
                                     </p>
                                     <ul className="space-y-2 text-sm">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Clickable citations to source</span>
+                                            <span>{t("citationsLi1")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Page-specific references</span>
+                                            <span>{t("citationsLi2")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Academic integrity built-in</span>
+                                            <span>{t("citationsLi3")}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -452,7 +449,7 @@ export default function OpenPaperLanding() {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="https://assets.khoj.dev/op_home/context_grounded_responses.png"
-                                        alt="AI responses with grounded citations"
+                                        alt={t("citationsAlt")}
                                         className="relative rounded-lg shadow-lg border border-border w-full h-auto"
                                     />
                                 </div>
@@ -463,25 +460,24 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-4">
                                     <Badge variant="outline" className="w-fit border-blue-500/30 text-blue-500">
                                         <Highlighter className="w-3 h-3 mr-1" />
-                                        Smart Annotations
+                                        {t("annotationsBadge")}
                                     </Badge>
-                                    <h3 className="text-2xl font-bold">Highlight and Annotate Seamlessly</h3>
+                                    <h3 className="text-2xl font-bold">{t("annotationsTitle")}</h3>
                                     <p className="text-muted-foreground">
-                                        Select text to instantly highlight and add notes. Your annotations sync across devices
-                                        and integrate with the AI chat for contextual discussions about your highlights.
+                                        {t("annotationsText")}
                                     </p>
                                     <ul className="space-y-2 text-sm">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>One-click highlighting</span>
+                                            <span>{t("annotationsLi1")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Rich annotation tools</span>
+                                            <span>{t("annotationsLi2")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Cross-device synchronization</span>
+                                            <span>{t("annotationsLi3")}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -490,7 +486,7 @@ export default function OpenPaperLanding() {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="https://assets.khoj.dev/op_home/easy_annotations.png"
-                                        alt="Inline annotations and highlighting"
+                                        alt={t("annotationsAlt")}
                                         className="relative rounded-lg shadow-lg border border-border w-full h-auto"
                                     />
                                 </div>
@@ -501,24 +497,24 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-4">
                                     <Badge variant="outline" className="w-fit border-blue-500/30 text-blue-500">
                                         <FolderKanban className="w-3 h-3 mr-1" />
-                                        Projects
+                                        {t("projectsBadge")}
                                     </Badge>
-                                    <h3 className="text-2xl font-bold">Research Across Multiple Papers</h3>
+                                    <h3 className="text-2xl font-bold">{t("projectsTitle")}</h3>
                                     <p className="text-muted-foreground">
-                                        Group related papers into projects and unlock cross-paper insights. Ask questions that span your entire collection, generate artifacts, and maintain verifiable citations throughout.
+                                        {t("projectsText")}
                                     </p>
                                     <ul className="space-y-2 text-sm">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Cross-paper chat</span>
+                                            <span>{t("projectsLi1")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>One-click citation verification</span>
+                                            <span>{t("projectsLi2")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Generate artifacts from sources</span>
+                                            <span>{t("projectsLi3")}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -527,7 +523,7 @@ export default function OpenPaperLanding() {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="https://assets.khoj.dev/op_home/op_projects.png"
-                                        alt="Research projects with multi-paper chat"
+                                        alt={t("projectsAlt")}
                                         className="relative rounded-lg shadow-lg border border-border w-full h-auto"
                                     />
                                 </div>
@@ -538,24 +534,24 @@ export default function OpenPaperLanding() {
                                 <div className="space-y-4">
                                     <Badge variant="outline" className="w-fit border-blue-500/30 text-blue-500">
                                         <Table2 className="w-3 h-3 mr-1" />
-                                        Data Tables
+                                        {t("tablesBadge")}
                                     </Badge>
-                                    <h3 className="text-2xl font-bold">From Papers to Structured Data</h3>
+                                    <h3 className="text-2xl font-bold">{t("tablesTitle")}</h3>
                                     <p className="text-muted-foreground">
-                                        Speed up your literature review with structured extraction. Define custom schemas to pull key fields across your entire project, with every cell grounded in your sources. Export to CSV when you&rsquo;re ready to analyze.
+                                        {t("tablesText")}
                                     </p>
                                     <ul className="space-y-2 text-sm">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Custom schema extraction</span>
+                                            <span>{t("tablesLi1")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>Grounded, verifiable cells</span>
+                                            <span>{t("tablesLi2")}</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-blue-500" />
-                                            <span>One-click CSV export</span>
+                                            <span>{t("tablesLi3")}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -564,7 +560,7 @@ export default function OpenPaperLanding() {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="https://assets.khoj.dev/op_home/project_data_tables.png"
-                                        alt="Extract structured data from research papers"
+                                        alt={t("tablesAlt")}
                                         className="relative rounded-lg shadow-lg border border-border w-full h-auto"
                                     />
                                 </div>
@@ -578,23 +574,21 @@ export default function OpenPaperLanding() {
                     <div className="container px-4 md:px-6 max-w-6xl mx-auto">
                         <div className="text-center mb-12">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-                                Built in the <span className="text-primary">Open</span>
+                                {t("openTitle1")} <span className="text-primary">{t("openTitle2")}</span>
                             </h2>
                             <p className="mt-4 text-muted-foreground md:text-lg max-w-2xl mx-auto">
-                                Reliable research deserves transparent tools. Our entire platform is open-source, peer-reviewable, and
-                                community-driven.
+                                {t("openSubtitle")}
                             </p>
                         </div>
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             <Card>
                                 <CardHeader>
                                     <GitBranch className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Fully Open Source</CardTitle>
+                                    <CardTitle>{t("osCardTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground mb-4">
-                                        All code is available on GitHub. Inspect, modify, and contribute to the
-                                        codebase that powers your research.
+                                        {t("osCardText")}
                                     </p>
                                     <Button
                                         variant="outline"
@@ -603,7 +597,7 @@ export default function OpenPaperLanding() {
                                     >
                                         <a href="https://github.com/khoj-ai/openpaper" target="_blank" rel="noopener noreferrer">
                                             <GithubIcon className="w-4 h-4 mr-2" />
-                                            View on GitHub
+                                            {t("osCardButton")}
                                         </a>
                                     </Button>
                                 </CardContent>
@@ -612,12 +606,11 @@ export default function OpenPaperLanding() {
                             <Card>
                                 <CardHeader>
                                     <Shield className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Reproducible Results</CardTitle>
+                                    <CardTitle>{t("reproTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground mb-4">
-                                        Every summary is made with an open-source prompt, known data sources, and an observable model. Full reproducibility for
-                                        academic standards.
+                                        {t("reproText")}
                                     </p>
                                     <Button
                                         variant="outline"
@@ -625,7 +618,7 @@ export default function OpenPaperLanding() {
                                         asChild
                                     >
                                         <Link href="/blog/manifesto">
-                                            View Methodology
+                                            {t("reproButton")}
                                         </Link>
                                     </Button>
                                 </CardContent>
@@ -634,11 +627,11 @@ export default function OpenPaperLanding() {
                             <Card>
                                 <CardHeader>
                                     <Users className="w-8 h-8 text-blue-500 mb-2" />
-                                    <CardTitle>Community Driven</CardTitle>
+                                    <CardTitle>{t("communityTitle")}</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground mb-4">
-                                        Researchers contribute improvements, report issues, and help shape the roadmap. Built by researchers, for researchers.
+                                        {t("communityText")}
                                     </p>
                                     <Button
                                         variant="outline"
@@ -646,7 +639,7 @@ export default function OpenPaperLanding() {
                                         asChild
                                     >
                                         <a href="https://github.com/khoj-ai/openpaper" target="_blank" rel="noopener noreferrer">
-                                            Join Community
+                                            {t("communityButton")}
                                         </a>
                                     </Button>
                                 </CardContent>
@@ -661,39 +654,38 @@ export default function OpenPaperLanding() {
                         <div className="flex flex-col items-center justify-center space-y-8 text-center">
                             <div className="space-y-4">
                                 <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-                                    Ready to <span className="text-primary">Supercharge</span> Your Research?
+                                    {t("ctaTitle1")} <span className="text-primary">{t("ctaTitle2")}</span>
                                 </h2>
                                 <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl">
-                                    Join researchers who trust Open Paper for reliable, cited, and transparent research analysis.
-                                    Start your free trial today.
+                                    {t("ctaText")}
                                 </p>
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4">
                                 <Button size="lg" className="bg-blue-500 hover:bg-blue-600 w-full sm:w-auto" asChild>
                                     <Link href="/login">
                                         <Play className="h-4 w-4 mr-2" />
-                                        Get Started
+                                        {t("ctaGetStarted")}
                                     </Link>
                                 </Button>
                                 <Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
                                     <Link href="/pricing">
                                         <HandCoins className="h-4 w-4 mr-2" />
-                                        Pricing
+                                        {t("ctaPricing")}
                                     </Link>
                                 </Button>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-muted-foreground text-sm">
                                 <div className="flex items-center gap-2">
                                     <Library className="w-4 h-4 text-primary" />
-                                    Personal library
+                                    {t("heroPersonalLibrary")}
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Quote className="w-4 h-4 text-primary" />
-                                    Grounded citations
+                                    {t("heroGroundedCitations")}
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <GitBranch className="w-4 h-4 text-primary" />
-                                    Open source
+                                    {t("heroOpenSource")}
                                 </div>
                             </div>
                         </div>
@@ -704,16 +696,16 @@ export default function OpenPaperLanding() {
             {/* Footer */}
             <footer className="flex flex-col gap-4 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-border/40 bg-muted/50">
                 <p className="text-xs text-muted-foreground text-center sm:text-left">
-                    Made with ❤️ in{" "}
+                    {t("footerMade")}{" "}
                     <a
                         href="https://github.com/khoj-ai/openpaper"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline hover:text-foreground transition-colors"
                     >
-                        San Francisco
+                        {t("footerLocation")}
                     </a>
-                    {" "}by{" "}
+                    {" "}{t("footerBy")}{" "}
                     <a
                         href="https://khoj.dev"
                         target="_blank"
@@ -725,19 +717,19 @@ export default function OpenPaperLanding() {
                 </p>
                 <nav className="sm:ml-auto flex flex-wrap justify-center sm:justify-end gap-4 sm:gap-6">
                     <Link href="/privacy" className="text-xs hover:underline underline-offset-4 text-muted-foreground hover:text-primary">
-                        Privacy Policy
+                        {t("footerPrivacy")}
                     </Link>
                     <Link href="/tos" className="text-xs hover:underline underline-offset-4 text-muted-foreground hover:text-primary">
-                        Terms of Service
+                        {t("footerTerms")}
                     </Link>
                     <Link href="https://github.com/khoj-ai/openpaper" className="text-xs hover:underline underline-offset-4 text-muted-foreground hover:text-primary">
-                        GitHub
+                        {t("footerGitHub")}
                     </Link>
                     <Link href="/blog" className="text-xs hover:underline underline-offset-4 text-muted-foreground hover:text-primary">
-                        Blog
+                        {t("navBlog")}
                     </Link>
                     <Link href="/blog/manifesto" className="text-xs hover:underline underline-offset-4 text-muted-foreground hover:text-primary">
-                        Manifesto
+                        {t("footerManifesto")}
                     </Link>
                 </nav>
             </footer>

@@ -9,6 +9,7 @@ import confetti from 'canvas-confetti'
 import LoadingIndicator from '@/components/utils/Loading'
 import Link from 'next/link'
 import { ReferralDialog } from '@/components/ReferralDialog'
+import { useTranslations } from 'next-intl'
 
 interface SessionStatusResponse {
     status: string
@@ -18,6 +19,7 @@ interface SessionStatusResponse {
 }
 
 function SubscribedPageContent() {
+    const t = useTranslations("subscribed")
     const searchParams = useSearchParams()
     const router = useRouter()
     const sessionId = searchParams.get('session_id')
@@ -59,7 +61,7 @@ function SubscribedPageContent() {
 
     useEffect(() => {
         if (!sessionId) {
-            setError('No session ID provided')
+            setError(t('errNoSession'))
             setLoading(false)
             return
         }
@@ -69,7 +71,7 @@ function SubscribedPageContent() {
                 const response = await fetchFromApi(`/api/subscription/session-status?session_id=${sessionId}`)
                 setSessionStatus(response)
             } catch (err) {
-                setError('Failed to fetch subscription status')
+                setError(t('errFetch'))
                 console.error('Error fetching session status:', err)
             } finally {
                 setLoading(false)
@@ -95,26 +97,26 @@ function SubscribedPageContent() {
 
         if (sessionStatus.status === 'complete' && sessionStatus.backend_subscription_found) {
             return {
-                title: 'Subscription Activated!',
-                description: `Welcome! Your subscription is now active${sessionStatus.customer_email ? ` for ${sessionStatus.customer_email}` : ''}.`,
+                title: t('titleActivated'),
+                description: sessionStatus.customer_email ? t('descActivatedEmail', { email: sessionStatus.customer_email }) : t('descActivated'),
                 variant: 'success' as const
             }
         } else if (sessionStatus.status === 'complete' && !sessionStatus.backend_subscription_found) {
             return {
-                title: 'Payment Processed',
-                description: 'Your payment was successful! We\'re setting up your subscription - this may take a few moments.',
+                title: t('titleProcessed'),
+                description: t('descProcessed'),
                 variant: 'processing' as const
             }
         } else if (sessionStatus.status === 'open') {
             return {
-                title: 'Payment Pending',
-                description: 'Your payment session is still open. Please complete the payment process.',
+                title: t('titlePending'),
+                description: t('descPending'),
                 variant: 'pending' as const
             }
         } else {
             return {
-                title: 'Subscription Issue',
-                description: 'There was an issue with your subscription. Please contact support.',
+                title: t('titleIssue'),
+                description: t('descIssue'),
                 variant: 'error' as const
             }
         }
@@ -124,7 +126,7 @@ function SubscribedPageContent() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
                 <LoadingIndicator />
-                <p className="mt-4 text-muted-foreground">Verifying your subscription...</p>
+                <p className="mt-4 text-muted-foreground">{t("verifying")}</p>
             </div>
         )
     }
@@ -142,10 +144,10 @@ function SubscribedPageContent() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-foreground mb-3">
-                    Subscription Error
+                    {t("errorHeading")}
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-md">
-                    {error || 'No session ID was provided. Your subscription may not have been processed correctly.'}
+                    {error || t('noSessionFallback')}
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
@@ -155,7 +157,7 @@ function SubscribedPageContent() {
                         onClick={() => router.push('/pricing')}
                     >
                         <ArrowLeft className="h-4 w-4 mr-2" />
-                        Back to Pricing
+                        {t("backToPricing")}
                     </Button>
                     <Button
                         size="lg"
@@ -164,17 +166,19 @@ function SubscribedPageContent() {
                         asChild
                     >
                         <Link href="/">
-                            Continue to App
+                            {t("continueToApp")}
                         </Link>
                     </Button>
                 </div>
 
                 <p className="text-sm text-muted-foreground mt-8">
-                    If you believe this is an error, please{' '}
-                    <a href="mailto:saba@openpaper.ai" className="text-primary hover:underline">
-                        contact support
-                    </a>{' '}
-                    with your payment confirmation.
+                    {t.rich('supportError', {
+                        supportLink: (chunks) => (
+                            <a href="mailto:saba@openpaper.ai" className="text-primary hover:underline">
+                                {chunks}
+                            </a>
+                        ),
+                    })}
                 </p>
             </div>
         )
@@ -201,7 +205,7 @@ function SubscribedPageContent() {
                     {statusMessage?.title}
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-md">
-                    {statusMessage?.description} Please return to the pricing page and try again.
+                    {statusMessage?.description}{t("appendRetry")}
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
@@ -211,7 +215,7 @@ function SubscribedPageContent() {
                         onClick={() => router.push('/pricing')}
                     >
                         <ArrowLeft className="h-4 w-4 mr-2" />
-                        Back to Pricing
+                        {t("backToPricing")}
                     </Button>
                     <Button
                         size="lg"
@@ -220,17 +224,19 @@ function SubscribedPageContent() {
                         asChild
                     >
                         <Link href="/">
-                            Continue to App
+                            {t("continueToApp")}
                         </Link>
                     </Button>
                 </div>
 
                 <p className="text-sm text-muted-foreground mt-8">
-                    Having trouble?{' '}
-                    <a href="mailto:saba@openpaper.ai" className="text-primary hover:underline">
-                        Contact support
-                    </a>{' '}
-                    for assistance.
+                    {t.rich('supportTrouble', {
+                        supportLink: (chunks) => (
+                            <a href="mailto:saba@openpaper.ai" className="text-primary hover:underline">
+                                {chunks}
+                            </a>
+                        ),
+                    })}
                 </p>
             </div>
         )
@@ -254,10 +260,10 @@ function SubscribedPageContent() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-foreground mb-2">
-                    Welcome to Open Paper - Researcher!
+                    {t("successHeading")}
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-xl">
-                    Your subscription is now active{sessionStatus?.customer_email ? ` for ${sessionStatus.customer_email}` : ''}. Here&apos;s what you can do now:
+                    {sessionStatus?.customer_email ? t('successSubEmail', { email: sessionStatus.customer_email }) : t('successSub')}
                 </p>
 
                 {/* Feature highlights */}
@@ -266,22 +272,22 @@ function SubscribedPageContent() {
                         <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10 text-blue-500 mb-3">
                             <Upload className="h-6 w-6" />
                         </div>
-                        <p className="text-sm font-medium">More Papers</p>
-                        <p className="text-xs text-muted-foreground">Enjoy higher upload limits</p>
+                        <p className="text-sm font-medium">{t("featMorePapers")}</p>
+                        <p className="text-xs text-muted-foreground">{t("featMorePapersDesc")}</p>
                     </div>
                     <div className="text-center">
                         <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 text-primary mb-3">
                             <MessageSquare className="h-6 w-6" />
                         </div>
-                        <p className="text-sm font-medium">Upgraded Chat</p>
-                        <p className="text-xs text-muted-foreground">Ask anything, anytime</p>
+                        <p className="text-sm font-medium">{t("featChat")}</p>
+                        <p className="text-xs text-muted-foreground">{t("featChatDesc")}</p>
                     </div>
                     <div className="text-center">
                         <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/10 text-green-500 mb-3">
                             <Sparkles className="h-6 w-6" />
                         </div>
-                        <p className="text-sm font-medium">Intelligent Artifacts</p>
-                        <p className="text-xs text-muted-foreground">Collect insights & audio summaries</p>
+                        <p className="text-sm font-medium">{t("featArtifacts")}</p>
+                        <p className="text-xs text-muted-foreground">{t("featArtifactsDesc")}</p>
                     </div>
                 </div>
 
@@ -292,7 +298,7 @@ function SubscribedPageContent() {
                         onClick={() => router.push('/')}
                     >
                         <Upload className="h-4 w-4 mr-2" />
-                        Upload Papers
+                        {t("uploadPapers")}
                     </Button>
                     <Button
                         size="lg"
@@ -301,7 +307,7 @@ function SubscribedPageContent() {
                         asChild
                     >
                         <Link href="/projects">
-                            Create Projects
+                            {t("createProjects")}
                         </Link>
                     </Button>
                 </div>
@@ -311,8 +317,8 @@ function SubscribedPageContent() {
                         <Gift className="h-5 w-5" />
                     </div>
                     <div className="text-left flex-1 min-w-0">
-                        <p className="text-sm font-semibold leading-tight">Loving it? Share with a friend</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">Give $6, get $6 toward your subscription.</p>
+                        <p className="text-sm font-semibold leading-tight">{t("referralTitle")}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{t("referralText")}</p>
                     </div>
                     <Button
                         variant="outline"
@@ -320,13 +326,13 @@ function SubscribedPageContent() {
                         onClick={() => setReferralOpen(true)}
                         className="shrink-0"
                     >
-                        Share
+                        {t("share")}
                     </Button>
                 </div>
 
                 <div className="mt-6">
                     <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        or go to your library →
+                        {t("goToLibrary")}
                     </Link>
                 </div>
 
@@ -361,7 +367,7 @@ function SubscribedPageContent() {
                     className="flex-1"
                     onClick={() => window.location.reload()}
                 >
-                    Refresh Status
+                    {t("refreshStatus")}
                 </Button>
                 <Button
                     size="lg"
@@ -373,17 +379,18 @@ function SubscribedPageContent() {
             </div>
 
             <p className="text-sm text-muted-foreground mt-8">
-                This usually takes just a few moments. Feel free to continue using the app while we set things up.
+                {t("processingNote")}
             </p>
         </div>
     )
 }
 
 function SubscribedPageSkeleton() {
+    const t = useTranslations("subscribed")
     return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
             <LoadingIndicator />
-            <p className="mt-4 text-muted-foreground">Loading...</p>
+            <p className="mt-4 text-muted-foreground">{t("loading")}</p>
         </div>
     )
 }

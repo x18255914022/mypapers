@@ -29,6 +29,7 @@ import { EditProjectButton } from "@/components/project/EditProjectDialog";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
 import { ProjectRole } from "@/lib/schema";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslations } from "next-intl";
 
 // Wraps the project-name crumb: the description surfaces as a hover tooltip
 // instead of taking layout space anywhere.
@@ -47,6 +48,7 @@ function TitleWithDescription({ description, children }: { description?: string;
 // Compact breadcrumb bar shared by every project route. Navigation lives on
 // the left (mobile rail toggle + breadcrumb); project-level actions on the right.
 export function ProjectHeader() {
+    const t = useTranslations("projectHeader");
     const {
         projectId,
         project,
@@ -68,13 +70,13 @@ export function ProjectHeader() {
             {/* Mobile: papers + chats rail lives behind a toggle */}
             <Sheet open={isMobileRailOpen} onOpenChange={setIsMobileRailOpen}>
                 <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden" aria-label="Open project navigation">
+                    <Button variant="ghost" size="icon" className="h-7 w-7 md:hidden" aria-label={t("openNav")}>
                         <PanelLeftOpen className="h-4 w-4" />
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-72 p-0">
                     <SheetHeader className="sr-only">
-                        <SheetTitle>Project navigation</SheetTitle>
+                        <SheetTitle>{t("navTitle")}</SheetTitle>
                     </SheetHeader>
                     <ProjectRail onNavigate={() => setIsMobileRailOpen(false)} />
                 </SheetContent>
@@ -85,8 +87,8 @@ export function ProjectHeader() {
                 size="icon"
                 className="hidden h-7 w-7 md:inline-flex"
                 onClick={toggleRail}
-                aria-label={railCollapsed ? "Expand project navigation" : "Collapse project navigation"}
-                title={railCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                aria-label={railCollapsed ? t("expandNav") : t("collapseNav")}
+                title={railCollapsed ? t("expandSidebar") : t("collapseSidebar")}
             >
                 {railCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </Button>
@@ -96,7 +98,7 @@ export function ProjectHeader() {
                     {/* Root crumb hidden on mobile — the project name is the anchor there */}
                     <BreadcrumbItem className="hidden md:inline-flex">
                         <BreadcrumbLink asChild>
-                            <Link href="/projects">Projects</Link>
+                            <Link href="/projects">{t("projectsCrumb")}</Link>
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator className="hidden md:block" />
@@ -145,10 +147,10 @@ export function ProjectHeader() {
                         rightPanel === "artifacts" && "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/30",
                     )}
                     onClick={toggleArtifacts}
-                    aria-label="Toggle artifacts panel"
+                    aria-label={t("toggleArtifacts")}
                 >
                     <Sparkles className="h-3.5 w-3.5 text-blue-500" />
-                    <span className="hidden md:inline">Artifacts</span>
+                    <span className="hidden md:inline">{t("artifacts")}</span>
                 </Button>
             </div>
         </div>

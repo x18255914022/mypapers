@@ -51,12 +51,9 @@ import {
     useSubscription,
 } from "@/hooks/useSubscription";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
+import { useTranslations } from "next-intl";
 
-const audioLengthOptions = [
-    { label: "Short (5-10 mins)", value: "short" },
-    { label: "Medium (10-20 mins)", value: "medium" },
-    { label: "Long (20+ mins)", value: "long" },
-];
+const audioLengthOptions = ["short", "medium", "long"] as const;
 
 /** The kinds of row the panel can list. Named rather than spelled out at each
  * use so the switch below, the row builders and the type all move together. */
@@ -102,6 +99,7 @@ interface CreateTileProps {
 }
 
 function CreateTile({ icon, label, sub, isNew, disabled, onClick }: CreateTileProps) {
+    const t = useTranslations("artifacts");
     return (
         <button
             type="button"
@@ -113,7 +111,7 @@ function CreateTile({ icon, label, sub, isNew, disabled, onClick }: CreateTilePr
                 <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
                     {icon}
                 </div>
-                {isNew && <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300">New</Badge>}
+                {isNew && <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300">{t("badgeNew")}</Badge>}
             </div>
             <span className="text-sm font-semibold">{label}</span>
             <span className="text-xs leading-snug text-muted-foreground">{sub}</span>
@@ -125,6 +123,7 @@ function CreateTile({ icon, label, sub, isNew, disabled, onClick }: CreateTilePr
 // Shares the right slot with the reader panel; kept mounted (CSS-hidden) while
 // inactive so in-progress polling and audio playback survive mode switches.
 export function ArtifactsPanel() {
+    const t = useTranslations("artifacts");
     const { projectId, project, papers, rightPanel, closeArtifacts, openPaper } = useProjectWorkspace();
     const router = useRouter();
     const { subscription, refetch: refetchSubscription } = useSubscription();
@@ -329,14 +328,14 @@ export function ArtifactsPanel() {
 
     const handleCreateAudioOverview = async () => {
         if (atAudioLimit) {
-            toast.error("You have reached your audio overview limit. Please upgrade to create more.");
+            toast.error(t("audioLimitError"));
             setCreateAudioDialogOpen(false);
             return;
         }
         setCreateAudioDialogOpen(false);
         setIsCreatingAudio(true);
         try {
-            toast.info("Your audio overview is being generated. This may take a few minutes.");
+            toast.info(t("audioGenerating"));
             const requestData = {
                 additional_instructions: audioInstructions.trim() || null,
                 length: selectedAudioLength,
@@ -368,16 +367,16 @@ export function ArtifactsPanel() {
                 const newNearLimit = isAudioOverviewNearLimit(tempUpdatedSubscription);
 
                 if (newAtLimit) {
-                    toast.warning("You've used all of your audio overviews for the week.", {
+                    toast.warning(t("audioUsedAllWeek"), {
                         action: {
-                            label: "Upgrade",
+                            label: t("upgrade"),
                             onClick: () => router.push('/pricing'),
                         }
                     });
                 } else if (newNearLimit) {
-                    toast.info(`You have ${newUsage.audio_overviews_remaining} audio overviews remaining this week.`, {
+                    toast.info(t("audioRemaining", { count: newUsage.audio_overviews_remaining }), {
                         action: {
-                            label: "Upgrade",
+                            label: t("upgrade"),
                             onClick: () => router.push('/pricing'),
                         }
                     });
@@ -401,7 +400,7 @@ export function ArtifactsPanel() {
         setIsCreatingDataTable(true);
 
         try {
-            toast.info("Creating data table...");
+            toast.info(t("tableCreating"));
 
             const response: DataTableJob = await fetchFromApi(`/api/projects/tables/`, {
                 method: "POST",
@@ -434,7 +433,7 @@ export function ArtifactsPanel() {
             await fetchDataTableJobs();
             startPolling();
             setIsCreatingDataTable(false);
-            toast.success("Data table generation started!");
+            toast.success(t("tableStarted"));
 
             refetchSubscription();
             if (subscription) {
@@ -452,16 +451,16 @@ export function ArtifactsPanel() {
                 const newNearLimit = isDataTableNearLimit(tempUpdatedSubscription);
 
                 if (newAtLimit) {
-                    toast.warning("You've used all of your data tables for the week.", {
+                    toast.warning(t("tableUsedAllWeek"), {
                         action: {
-                            label: "Upgrade",
+                            label: t("upgrade"),
                             onClick: () => router.push('/pricing'),
                         }
                     });
                 } else if (newNearLimit) {
-                    toast.info(`You have ${newUsage.data_tables_remaining} data tables remaining this week.`, {
+                    toast.info(t("tableRemaining", { count: newUsage.data_tables_remaining }), {
                         action: {
-                            label: "Upgrade",
+                            label: t("upgrade"),
                             onClick: () => router.push('/pricing'),
                         }
                     });
@@ -469,7 +468,7 @@ export function ArtifactsPanel() {
             }
         } catch (err) {
             console.error("Failed to create data table:", err);
-            toast.error("Failed to create data table. Please try again.");
+            toast.error(t("tableFailed"));
         }
     };
 
@@ -510,9 +509,9 @@ export function ArtifactsPanel() {
                 <div className="flex h-11 shrink-0 items-center justify-between border-b px-4">
                     <div className="flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-blue-500" aria-hidden />
-                        <h2 className="text-sm font-semibold">Artifacts</h2>
+                        <h2 className="text-sm font-semibold">{t("title")}</h2>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={closeArtifacts} aria-label="Close artifacts">
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={closeArtifacts} aria-label={t("close")}>
                         <X className="h-4 w-4" />
                     </Button>
                 </div>
@@ -521,33 +520,33 @@ export function ArtifactsPanel() {
                     {/* Create */}
                     {!isViewer && (
                         <div>
-                            <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Create new</div>
+                            <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("createNew")}</div>
                             <div className="grid grid-cols-2 gap-2">
                                 <CreateTile
                                     icon={<Volume2 className="h-4 w-4" />}
-                                    label="Audio Overview"
-                                    sub="Podcast-style discussion of your papers"
+                                    label={t("tileAudio")}
+                                    sub={t("tileAudioSub")}
                                     disabled={papers.length === 0}
                                     onClick={() => setCreateAudioDialogOpen(true)}
                                 />
                                 <CreateTile
                                     icon={<Table className="h-4 w-4" />}
-                                    label="Data Table"
-                                    sub="Compare findings across papers"
+                                    label={t("tileTable")}
+                                    sub={t("tileTableSub")}
                                     disabled={papers.length === 0}
                                     onClick={() => setDataTableSchemaModalOpen(true)}
                                 />
                                 <CreateTile
                                     icon={<BarChart3 className="h-4 w-4" />}
-                                    label="Chart"
-                                    sub="Turn cited findings into a visual"
+                                    label={t("tileChart")}
+                                    sub={t("tileChartSub")}
                                     isNew
                                     disabled={papers.length === 0}
                                     onClick={() => setChartComposerOpen(true)}
                                 />
                             </div>
                             {papers.length === 0 && (
-                                <p className="mt-2 text-xs text-muted-foreground">Add papers to your project to create artifacts.</p>
+                                <p className="mt-2 text-xs text-muted-foreground">{t("needPapers")}</p>
                             )}
                         </div>
                     )}
@@ -555,7 +554,7 @@ export function ArtifactsPanel() {
                     {/* List */}
                     <div className="flex min-h-0 flex-col">
                         <div className="mb-2 flex items-center justify-between">
-                            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your artifacts</div>
+                            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("yourArtifacts")}</div>
                             <span className="text-xs text-muted-foreground">{artifactCount}</span>
                         </div>
                         {/* Bottom padding lives on the content, not the scroll
@@ -603,7 +602,7 @@ export function ArtifactsPanel() {
                                         >
                                             <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden />
                                             <span className="truncate">
-                                                {group.conversationTitle || "Untitled conversation"}
+                                                {group.conversationTitle || t("untitledConversation")}
                                             </span>
                                         </Link>
                                         {group.timestamp && (
@@ -617,7 +616,7 @@ export function ArtifactsPanel() {
                             })}
                             {artifactCount === 0 && (
                                 <p className="text-xs text-muted-foreground">
-                                    Nothing here yet. Artifacts you generate appear in this list.
+                                    {t("emptyList")}
                                 </p>
                             )}
                         </div>
@@ -625,7 +624,7 @@ export function ArtifactsPanel() {
                 </div>
 
                 <div className="shrink-0 border-t px-4 py-2.5 text-xs text-muted-foreground">
-                    Generation runs in the background — keep working while artifacts build.
+                    {t("backgroundNote")}
                 </div>
             </aside>
 
@@ -633,32 +632,32 @@ export function ArtifactsPanel() {
             <Dialog open={isCreateAudioDialogOpen} onOpenChange={setCreateAudioDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Create an Audio Overview</DialogTitle>
+                        <DialogTitle>{t("audioDialogTitle")}</DialogTitle>
                         <DialogDescription>
-                            Generate an audio overview of your project papers. Add custom instructions to guide the content.
+                            {t("audioDialogDesc")}
                         </DialogDescription>
                     </DialogHeader>
                     {atAudioLimit ? (
                         <div className="mt-4 text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-md">
-                            <p className="text-sm text-yellow-800 dark:text-yellow-200">You&apos;ve used all your audio overviews for this week.</p>
+                            <p className="text-sm text-yellow-800 dark:text-yellow-200">{t("audioUsedAll")}</p>
                             <Link href="/pricing" passHref>
-                                <Button variant="link" className="p-0 h-auto text-sm">Upgrade your plan to create more.</Button>
+                                <Button variant="link" className="p-0 h-auto text-sm">{t("upgradeMore")}</Button>
                             </Link>
                         </div>
                     ) : (
                         <div className="space-y-4 mt-4">
                             <div>
                                 <Label htmlFor="audio-length" className="text-sm font-medium">
-                                    Audio Length
+                                    {t("audioLength")}
                                 </Label>
                                 <Select value={selectedAudioLength} onValueChange={setSelectedAudioLength}>
                                     <SelectTrigger className="mt-2">
-                                        <SelectValue placeholder="Select audio length" />
+                                        <SelectValue placeholder={t("audioLengthPlaceholder")} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {audioLengthOptions.map((option) => (
-                                            <SelectItem key={option.value} value={option.value}>
-                                                {option.label}
+                                            <SelectItem key={option} value={option}>
+                                                {t(`length_${option}`)}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -666,11 +665,11 @@ export function ArtifactsPanel() {
                             </div>
                             <div>
                                 <Label htmlFor="audio-instructions" className="text-sm font-medium">
-                                    Custom Instructions (Optional)
+                                    {t("customInstructions")}
                                 </Label>
                                 <Textarea
                                     id="audio-instructions"
-                                    placeholder="Add any specific topics, focus areas, or instructions for the audio overview..."
+                                    placeholder={t("instructionsPlaceholder")}
                                     value={audioInstructions}
                                     onChange={(e) => setAudioInstructions(e.target.value)}
                                     className="mt-2 min-h-[100px] resize-none"
@@ -682,12 +681,12 @@ export function ArtifactsPanel() {
                         <div className="flex justify-end gap-2 mt-6">
                             <DialogClose asChild>
                                 <Button variant="secondary">
-                                    Cancel
+                                    {t("cancel")}
                                 </Button>
                             </DialogClose>
                             <Button onClick={handleCreateAudioOverview} disabled={isCreatingAudio || atAudioLimit}>
                                 {isCreatingAudio ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Volume2 className="mr-2 h-4 w-4" />}
-                                Create
+                                {t("create")}
                             </Button>
                         </div>
                     )}

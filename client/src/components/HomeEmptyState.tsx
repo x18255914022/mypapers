@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Upload, FolderKanban, MessageSquare, Library } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ interface HomeEmptyStateProps {
 
 export function HomeEmptyState({ onUploadComplete, onUploadStart, onUrlImportStart, isUploadBlocked, onUploadBlocked }: HomeEmptyStateProps) {
     const router = useRouter();
+    const t = useTranslations("homeEmpty");
     const [isUploadModalOpen, setUploadModalOpen] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
 
@@ -91,10 +93,10 @@ export function HomeEmptyState({ onUploadComplete, onUploadStart, onUrlImportSta
             onDrop={handleDrop}
         >
             <h2 className="text-2xl font-bold text-foreground mb-3">
-                Your Personal Research Assistant
+                {t("heading")}
             </h2>
             <p className="text-muted-foreground mb-8 max-w-md">
-                Drop a PDF anywhere or click below to get started.
+                {t("subtitle")}
             </p>
 
             <Button
@@ -103,25 +105,25 @@ export function HomeEmptyState({ onUploadComplete, onUploadStart, onUrlImportSta
                 onClick={handleUploadClick}
             >
                 <Upload className="h-4 w-4 mr-2" />
-                Upload your first paper
+                {t("uploadButton")}
             </Button>
 
             {/* Feature highlights */}
             <div className="flex items-center justify-center gap-8 mt-12 text-blue-500">
                 <div className="flex flex-col items-center gap-1 max-w-24">
                     <Library className="h-5 w-5" />
-                    <span className="text-xs font-medium text-foreground">Library</span>
-                    <span className="text-xs text-muted-foreground text-center">Store and organize your papers</span>
+                    <span className="text-xs font-medium text-foreground">{t("library")}</span>
+                    <span className="text-xs text-muted-foreground text-center">{t("libraryDesc")}</span>
                 </div>
                 <div className="flex flex-col items-center gap-1 max-w-24">
                     <FolderKanban className="h-5 w-5" />
-                    <span className="text-xs font-medium text-foreground">Projects</span>
-                    <span className="text-xs text-muted-foreground text-center">Group papers by topic</span>
+                    <span className="text-xs font-medium text-foreground">{t("projects")}</span>
+                    <span className="text-xs text-muted-foreground text-center">{t("projectsDesc")}</span>
                 </div>
                 <div className="flex flex-col items-center gap-1 max-w-24">
                     <MessageSquare className="h-5 w-5" />
-                    <span className="text-xs font-medium text-foreground">Chat</span>
-                    <span className="text-xs text-muted-foreground text-center">Ask questions about your papers</span>
+                    <span className="text-xs font-medium text-foreground">{t("chat")}</span>
+                    <span className="text-xs text-muted-foreground text-center">{t("chatDesc")}</span>
                 </div>
             </div>
 

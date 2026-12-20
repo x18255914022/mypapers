@@ -1,7 +1,8 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, Clock, Crown, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface PricingFeature {
@@ -13,43 +14,43 @@ interface PricingFeature {
 
 const features: PricingFeature[] = [
     {
-        name: "Annotations",
+        name: "featAnnotations",
         basic: true,
         researcher: true,
         teams: true
     },
     {
-        name: "Paper uploads",
+        name: "featPaperUploads",
         basic: "10",
         researcher: "500",
         teams: "1,500"
     },
     {
-        name: "Knowledge base size",
+        name: "featKbSize",
         basic: "200 MB",
         researcher: "3 GB",
         teams: "10 GB"
     },
     {
-        name: "Chat credits (weekly)",
+        name: "featChatCredits",
         basic: "5000",
         researcher: "150,000",
         teams: "300,000"
     },
     {
-        name: "Audio overviews (weekly)",
+        name: "featAudio",
         basic: "5",
         researcher: "100",
         teams: "150"
     },
     {
-        name: "Projects",
+        name: "featProjects",
         basic: "2",
         researcher: "100",
         teams: "300"
     },
     {
-        name: "Data tables",
+        name: "featDataTables",
         basic: "2",
         researcher: "50",
         teams: "75"
@@ -75,11 +76,12 @@ export default function PricingTable({
     isCurrentlySubscribed,
     onTeamPlan
 }: PricingTableProps) {
+    const t = useTranslations("pricingTable");
 
     const planOptions = [
-        { value: "basic", label: "Basic" },
-        { value: "researcher", label: "Researcher" },
-        { value: "teams", label: "Teams" }
+        { value: "basic", label: t("planBasic") },
+        { value: "researcher", label: t("planResearcher") },
+        { value: "teams", label: t("planTeams") }
     ];
 
     const getFeatureValueForPlan = (feature: PricingFeature, plan: string) => {
@@ -120,13 +122,13 @@ export default function PricingTable({
         <>
             {/* Feature Comparison Table */}
             <div className="space-y-4">
-                <h2 className="text-2xl font-bold text-center">Feature Comparison</h2>
+                <h2 className="text-2xl font-bold text-center">{t("heading")}</h2>
 
                 {/* Mobile Plan Selector */}
                 <div className="sm:hidden mb-4">
                     <Select value={selectedPlan} onValueChange={setSelectedPlan}>
                         <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a plan" />
+                            <SelectValue placeholder={t("selectPlan")} />
                         </SelectTrigger>
                         <SelectContent>
                             {planOptions.map((option) => (
@@ -134,22 +136,22 @@ export default function PricingTable({
                                     {option.label}
                                     {option.value === "researcher" && isActiveSubscription && (
                                         <Badge variant="secondary" className="ml-2 text-xs">
-                                            Current
+                                            {t("current")}
                                         </Badge>
                                     )}
                                     {option.value === "researcher" && canResubscribe && !isActiveSubscription && (
                                         <Badge variant="outline" className="ml-2 text-xs">
-                                            Reactivate
+                                            {t("reactivate")}
                                         </Badge>
                                     )}
                                     {option.value === "teams" && onTeamPlan && (
                                         <Badge variant="secondary" className="ml-2 text-xs">
-                                            Current
+                                            {t("current")}
                                         </Badge>
                                     )}
                                     {option.value === "researcher" && !isCurrentlySubscribed && !onTeamPlan && (
                                         <Badge variant="secondary" className="ml-2 text-xs">
-                                            Recommended
+                                            {t("recommended")}
                                         </Badge>
                                     )}
                                 </SelectItem>
@@ -163,14 +165,14 @@ export default function PricingTable({
                     <table className="w-full">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="text-left p-2 sm:p-4 font-semibold">Features</th>
-                                <th className="text-center p-2 sm:p-4 font-semibold min-w-[80px]">Basic</th>
+                                <th className="text-left p-2 sm:p-4 font-semibold">{t("featuresCol")}</th>
+                                <th className="text-center p-2 sm:p-4 font-semibold min-w-[80px]">{t("planBasic")}</th>
                                 <th className={cn(
                                     "text-center p-2 sm:p-4 font-semibold min-w-[100px]",
                                     isActiveSubscription && "bg-green-50 dark:bg-green-950"
                                 )}>
                                     <div className="flex items-center justify-center gap-2">
-                                        Researcher
+                                        {t("planResearcher")}
                                         {isActiveSubscription && <Crown className="h-4 w-4 text-green-600" />}
                                         {canResubscribe && !isActiveSubscription && <Clock className="h-4 w-4 text-amber-600" />}
                                     </div>
@@ -181,10 +183,10 @@ export default function PricingTable({
                                 )}>
                                     <div className="flex flex-col items-center gap-1">
                                         <span className="flex items-center gap-2">
-                                            Teams
+                                            {t("planTeams")}
                                             {onTeamPlan && <Crown className="h-4 w-4 text-green-600" />}
                                         </span>
-                                        <span className="text-xs font-normal text-muted-foreground">per seat</span>
+                                        <span className="text-xs font-normal text-muted-foreground">{t("perSeat")}</span>
                                     </div>
                                 </th>
                             </tr>
@@ -200,10 +202,10 @@ export default function PricingTable({
                                     )}>
                                         <td className="p-2 sm:p-4 font-medium">
                                             <div className="flex flex-col gap-1">
-                                                <span className="text-sm sm:text-base">{feature.name}</span>
+                                                <span className="text-sm sm:text-base">{t(feature.name)}</span>
                                                 {isComingSoon && (
                                                     <Badge variant="outline" className="text-xs w-fit">
-                                                        Coming Soon
+                                                        {t("comingSoon")}
                                                     </Badge>
                                                 )}
                                             </div>
@@ -234,17 +236,17 @@ export default function PricingTable({
                 <div className="sm:hidden">
                     <Card>
                         <CardHeader className="pb-4">
-                            <CardTitle className="text-lg capitalize">{selectedPlan} Plan</CardTitle>
+                            <CardTitle className="text-lg">{t("planTitle", { plan: selectedPlan })}</CardTitle>
                             {selectedPlan === "researcher" && !onTeamPlan && (
-                                <Badge className="w-fit bg-blue-600 dark:bg-blue-400">Recommended</Badge>
+                                <Badge className="w-fit bg-blue-600 dark:bg-blue-400">{t("recommended")}</Badge>
                             )}
                             {selectedPlan === "teams" && onTeamPlan && (
-                                <Badge variant="secondary" className="w-fit">Current</Badge>
+                                <Badge variant="secondary" className="w-fit">{t("current")}</Badge>
                             )}
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {features.map((feature, index) => {
-                                const isComingSoon = feature.name === "Projects";
+                                const isComingSoon = feature.name === "featProjects";
                                 const featureValue = getFeatureValueForPlan(feature, selectedPlan);
 
                                 return (
@@ -253,10 +255,10 @@ export default function PricingTable({
                                         index % 2 === 0 && "bg-muted/20"
                                     )}>
                                         <div className="flex flex-col gap-1">
-                                            <span className="font-medium text-sm">{feature.name}</span>
+                                            <span className="font-medium text-sm">{t(feature.name)}</span>
                                             {isComingSoon && (
                                                 <Badge variant="outline" className="text-xs w-fit">
-                                                    Coming Soon
+                                                    {t("comingSoon")}
                                                 </Badge>
                                             )}
                                         </div>

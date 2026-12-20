@@ -27,6 +27,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { CitePaperButton } from "@/components/CitePaperButton";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
+import { useTranslations } from "next-intl";
 
 const RAIL_CHAT_LIMIT = 12;
 
@@ -48,6 +49,7 @@ function SectionHeading({ label, count, children }: { label: string; count?: num
 }
 
 function PaperRow({ paper, onNavigate }: { paper: PaperItem; onNavigate?: () => void }) {
+    const t = useTranslations("projectRail");
     const { canEdit, projectId, openPaper, openPaperIds, activePaperId, refetchPapers } = useProjectWorkspace();
     const isOpen = openPaperIds.includes(paper.id);
     const isActive = activePaperId === paper.id;
@@ -57,11 +59,11 @@ function PaperRow({ paper, onNavigate }: { paper: PaperItem; onNavigate?: () => 
             await fetchFromApi(`/api/projects/papers/${projectId}/${paper.id}`, {
                 method: "DELETE",
             });
-            toast.success("Paper removed from project.");
+            toast.success(t("paperRemoved"));
             refetchPapers();
         } catch (error) {
             console.error("Failed to unlink paper from project", error);
-            toast.error("Failed to remove paper from project.");
+            toast.error(t("paperRemoveFailed"));
         }
     };
 
@@ -100,7 +102,7 @@ function PaperRow({ paper, onNavigate }: { paper: PaperItem; onNavigate?: () => 
                         size="icon"
                         className="h-5 w-5 shrink-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100"
                         onClick={(e) => e.stopPropagation()}
-                        aria-label="Paper actions"
+                        aria-label={t("paperActions")}
                     >
                         <MoreHorizontal className="h-3.5 w-3.5" />
                     </Button>
@@ -110,14 +112,14 @@ function PaperRow({ paper, onNavigate }: { paper: PaperItem; onNavigate?: () => 
                         <DropdownMenuItem asChild>
                             <Link href={`/paper/${paper.id}`}>
                                 <ExternalLink className="h-4 w-4" />
-                                Open full page
+                                {t("openFullPage")}
                             </Link>
                         </DropdownMenuItem>
                     )}
                     {canEdit && (
                         <DropdownMenuItem variant="destructive" onClick={handleUnlink}>
                             <Unlink className="h-4 w-4" />
-                            Remove from project
+                            {t("removeFromProject")}
                         </DropdownMenuItem>
                     )}
                 </DropdownMenuContent>
@@ -129,6 +131,7 @@ function PaperRow({ paper, onNavigate }: { paper: PaperItem; onNavigate?: () => 
 // Persistent left navigation for the project workspace: papers on top,
 // chats below. Every project route is reachable from here.
 export function ProjectRail({ onNavigate }: ProjectRailProps) {
+    const t = useTranslations("projectRail");
     const pathname = usePathname();
     const params = useParams();
     const activeConversationId = params.conversationId as string | undefined;
@@ -161,7 +164,7 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
         <div className="flex h-full w-64 shrink-0 flex-col bg-muted/20">
             {/* Papers */}
             <div className="flex min-h-0 flex-1 flex-col pt-2">
-                <SectionHeading label="Papers" count={papers.length}>
+                <SectionHeading label={t("papers")} count={papers.length}>
                     {papers.length > 0 && <CitePaperButton paper={papers} minimalist={true} />}
                     {canEdit && (
                         <Button
@@ -169,7 +172,7 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
                             size="icon"
                             className="h-6 w-6"
                             onClick={() => openAddPapers()}
-                            aria-label="Add papers"
+                            aria-label={t("addPapers")}
                         >
                             <Plus className="h-3.5 w-3.5" />
                         </Button>
@@ -179,7 +182,7 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
                     <div className="relative shrink-0 px-3 pb-1.5">
                         <Search className="absolute left-5 top-1/2 -translate-y-[60%] h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                         <Input
-                            placeholder="Search papers..."
+                            placeholder={t("searchPapers")}
                             value={paperSearchQuery}
                             onChange={(e) => setPaperSearchQuery(e.target.value)}
                             className="h-7 pl-7 text-xs"
@@ -199,18 +202,18 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
                         ))
                     ) : papers.length > 0 ? (
                         <p className="px-2 pt-2 text-xs text-muted-foreground">
-                            No papers matching &ldquo;{paperSearchQuery}&rdquo;
+                            {t("noPapersMatching", { query: paperSearchQuery })}
                         </p>
                     ) : (
                         <div className="px-2 pt-1">
-                            <p className="text-xs text-muted-foreground">No papers yet.</p>
+                            <p className="text-xs text-muted-foreground">{t("noPapersYet")}</p>
                             {canEdit && (
                                 <Button
                                     variant="link"
                                     className="h-auto p-0 text-xs"
                                     onClick={() => openAddPapers()}
                                 >
-                                    Add your first paper
+                                    {t("addFirstPaper")}
                                 </Button>
                             )}
                         </div>
@@ -220,7 +223,7 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
 
             {/* Chats */}
             <div className="flex min-h-0 flex-1 flex-col border-t pt-2">
-                <SectionHeading label="Chats" count={conversations.length} />
+                <SectionHeading label={t("chats")} count={conversations.length} />
                 <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
                     {/* Explicit path back to the project home (= the new-chat surface) */}
                     {canEdit && (
@@ -249,7 +252,7 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
                                         : "text-foreground",
                                 )}
                             >
-                                New chat
+                                {t("newChat")}
                             </span>
                         </Link>
                     )}
@@ -302,11 +305,11 @@ export function ProjectRail({ onNavigate }: ProjectRailProps) {
                                     pathname.endsWith("/past") && "bg-blue-50 font-medium dark:bg-blue-900/30",
                                 )}
                             >
-                                {conversations.length > RAIL_CHAT_LIMIT ? `View all ${conversations.length}` : "Manage chats"}
+                                {conversations.length > RAIL_CHAT_LIMIT ? t("viewAll", { count: conversations.length }) : t("manageChats")}
                             </Link>
                         </>
                     ) : (
-                        <p className="px-2 pt-1 text-xs text-muted-foreground">No chats yet.</p>
+                        <p className="px-2 pt-1 text-xs text-muted-foreground">{t("noChatsYet")}</p>
                     )}
                 </div>
             </div>

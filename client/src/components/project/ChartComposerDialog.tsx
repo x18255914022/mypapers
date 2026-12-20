@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslations } from "next-intl";
 
 interface Props {
     open: boolean;
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onCreated }: Props) {
+    const t = useTranslations("chartComposer");
     const [prompt, setPrompt] = useState("");
     const [paperIds, setPaperIds] = useState<string[]>([]);
     const [plan, setPlan] = useState<ChartPlan | null>(null);
@@ -49,7 +51,7 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                 setProposalError(error.message);
             } else {
                 console.error("Failed to propose chart", error);
-                toast.error("Could not design a chart from that request.");
+                toast.error(t("proposeFailed"));
             }
         } finally { setLoading(false); }
     };
@@ -63,12 +65,12 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ project_id: projectId, prompt, paper_ids: paperIds, plan }),
             });
-            toast.success("Chart generation started.");
+            toast.success(t("generationStarted"));
             onOpenChange(false);
             setPlan(null);
             await onCreated();
         } catch (error) {
-            setGenerationError(error instanceof Error ? error.message : "Could not create a chart from this plan.");
+            setGenerationError(error instanceof Error ? error.message : t("generateFailed"));
         } finally { setLoading(false); }
     };
 
@@ -105,23 +107,23 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
     return <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
             <DialogHeader>
-                <DialogTitle>Create a chart</DialogTitle>
-                <DialogDescription>Describe the comparison, then review the chart shape before it searches for cited values.</DialogDescription>
+                <DialogTitle>{t("title")}</DialogTitle>
+                <DialogDescription>{t("description")}</DialogDescription>
             </DialogHeader>
             {!plan ? (
                 <div className="space-y-4">
                     <div>
-                        <Label htmlFor="chart-request">What should the chart show?</Label>
+                        <Label htmlFor="chart-request">{t("requestLabel")}</Label>
                         <Textarea
                             id="chart-request"
                             className="mt-2"
                             value={prompt}
                             onChange={event => setPrompt(event.target.value)}
-                            placeholder="Compare sample size against accuracy across these papers"
+                            placeholder={t("requestPlaceholder")}
                         />
                     </div>
                     <div>
-                        <Label>Paper scope</Label>
+                        <Label>{t("paperScope")}</Label>
                         <div className="mt-2 max-h-36 space-y-2 overflow-y-auto rounded border p-2">
                             {papers.map(paper => (
                                 <label key={paper.id} className="flex gap-2 text-sm">
@@ -141,21 +143,20 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                     </div>
                     {proposalError && <Notice>{proposalError}</Notice>}
                     <div className="flex justify-end gap-2">
-                        <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+                        <Button variant="secondary" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
                         <Button onClick={propose} disabled={loading || !prompt.trim() || paperIds.length === 0}>
                             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Design chart
+                            {t("designChart")}
                         </Button>
                     </div>
                 </div>
             ) : (
                 <div className="space-y-4">
                     <p className="rounded bg-muted p-2 text-xs text-muted-foreground">
-                        Review and customize this plan. Generation will search the selected papers
-                        and include only directly cited values.
+                        {t("reviewPlanNote")}
                     </p>
                     <div>
-                        <Label htmlFor="chart-title">Title</Label>
+                        <Label htmlFor="chart-title">{t("titleLabel")}</Label>
                         <Input
                             id="chart-title"
                             className="mt-1"
@@ -167,7 +168,7 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                         />
                     </div>
                     <div>
-                        <Label>Chart type</Label>
+                        <Label>{t("chartType")}</Label>
                         <Select
                             value={plan.chart_type}
                             onValueChange={(value: ChartPlan["chart_type"]) => {
@@ -177,15 +178,15 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                         >
                             <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="bar">Bar</SelectItem>
-                                <SelectItem value="line">Line</SelectItem>
-                                <SelectItem value="scatter">Scatter</SelectItem>
+                                <SelectItem value="bar">{t("typeBar")}</SelectItem>
+                                <SelectItem value="line">{t("typeLine")}</SelectItem>
+                                <SelectItem value="scatter">{t("typeScatter")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <Label htmlFor="chart-x">X axis</Label>
+                            <Label htmlFor="chart-x">{t("xAxis")}</Label>
                             <Input
                                 id="chart-x"
                                 className="mt-1"
@@ -194,7 +195,7 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                             />
                         </div>
                         <div>
-                            <Label htmlFor="chart-y">Y axis</Label>
+                            <Label htmlFor="chart-y">{t("yAxis")}</Label>
                             <Input
                                 id="chart-y"
                                 className="mt-1"
@@ -204,7 +205,7 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                         </div>
                     </div>
                     <div>
-                        <Label htmlFor="chart-unit">Y axis unit</Label>
+                        <Label htmlFor="chart-unit">{t("yUnit")}</Label>
                         <Input
                             id="chart-unit"
                             className="mt-1"
@@ -213,23 +214,22 @@ export function ChartComposerDialog({ open, onOpenChange, projectId, papers, onC
                             onChange={event => updateUnit(event.target.value)}
                         />
                         <p className="mt-1 text-xs text-muted-foreground">
-                            Every paper&apos;s value is converted into this unit. Leave it empty
-                            for a count or a dimensionless score.
+                            {t("yUnitHint")}
                         </p>
                     </div>
                     {plan.calculation && (
                         <p className="text-xs text-muted-foreground">
-                            Calculated y: {plan.calculation.spec}
+                            {t("calculatedY")}: {plan.calculation.spec}
                         </p>
                     )}
                     {generationError && <Notice>{generationError}</Notice>}
                     <div className="flex justify-between gap-2">
-                        <Button variant="ghost" onClick={() => setPlan(null)}>Back</Button>
+                        <Button variant="ghost" onClick={() => setPlan(null)}>{t("back")}</Button>
                         <Button onClick={generate} disabled={loading || !plan.title.trim()}>
                             {loading
                                 ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                 : <BarChart3 className="mr-2 h-4 w-4" />}
-                            Generate chart
+                            {t("generateChart")}
                         </Button>
                     </div>
                 </div>

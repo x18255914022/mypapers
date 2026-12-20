@@ -12,19 +12,14 @@ import { useSubscription, isProjectNearLimit, isProjectAtLimit, getProjectUsageP
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";
+import { useTranslations } from "next-intl";
 import LoadingIndicator from "@/components/utils/Loading";
 import { ProjectInvitations } from "@/components/ProjectInvitations";
 
 type ProjectFilter = "hasAudio" | "hasChats" | "hasDataTables" | "shared";
 
-const FILTER_CONFIG: Record<ProjectFilter, { label: string; icon: React.ElementType; check: (p: Project) => boolean }> = {
-	hasAudio: { label: "Audio Overviews", icon: Headphones, check: (p) => (p.num_audio_overviews ?? 0) > 0 },
-	hasChats: { label: "Chats", icon: MessageCircle, check: (p) => (p.num_conversations ?? 0) > 0 },
-	hasDataTables: { label: "Data Tables", icon: Table, check: (p) => (p.num_data_tables ?? 0) > 0 },
-	shared: { label: "Shared", icon: Users, check: (p) => (p.num_roles ?? 1) > 1 },
-};
-
 function ProjectsPage() {
+	const t = useTranslations("projects");
 	const { projects, isLoading, error, refetch: getProjects } = useProjects(true);
 	const { subscription } = useSubscription();
 	const router = useRouter();
@@ -37,6 +32,13 @@ function ProjectsPage() {
 	const atProjectLimit = subscription ? isProjectAtLimit(subscription) : false;
 	const nearProjectLimit = subscription ? isProjectNearLimit(subscription) : false;
 	const openInvites = searchParams.get("openInvites") !== null;
+
+	const FILTER_CONFIG = useMemo(() => ({
+		hasAudio: { label: t("filterAudio"), icon: Headphones, check: (p: Project) => (p.num_audio_overviews ?? 0) > 0 },
+		hasChats: { label: t("filterChats"), icon: MessageCircle, check: (p: Project) => (p.num_conversations ?? 0) > 0 },
+		hasDataTables: { label: t("filterDataTables"), icon: Table, check: (p: Project) => (p.num_data_tables ?? 0) > 0 },
+		shared: { label: t("filterShared"), icon: Users, check: (p: Project) => (p.num_roles ?? 1) > 1 },
+	}), [t]);
 
 	const toggleFilter = (filter: ProjectFilter) => {
 		setActiveFilters((prev) => {
@@ -88,19 +90,19 @@ function ProjectsPage() {
 			let toastShown = false;
 
 			if (atProjectLimit) {
-				toast.error("Project limit reached", {
-					description: "You've used your available project slots. Upgrade for more, or archive existing projects.",
+				toast.error(t("limitReachedTitle"), {
+					description: t("limitReachedDesc"),
 					action: {
-						label: "Upgrade",
+						label: t("upgrade"),
 						onClick: () => router.push("/pricing"),
 					},
 				});
 				toastShown = true;
 			} else if (nearProjectLimit) {
-				toast.warning("Approaching project limit", {
-					description: "You're getting close to your project limit.",
+				toast.warning(t("limitNearTitle"), {
+					description: t("limitNearDesc"),
 					action: {
-						label: "Upgrade",
+						label: t("upgrade"),
 						onClick: () => router.push("/pricing"),
 					},
 				});
@@ -111,16 +113,16 @@ function ProjectsPage() {
 				sessionStorage.setItem(PROJECT_LIMIT_TOAST_KEY, "true");
 			}
 		}
-	}, [atProjectLimit, nearProjectLimit, subscription, router]);
+	}, [atProjectLimit, nearProjectLimit, subscription, router, t]);
 
 	// Empty state component
 	const EmptyState = () => (
 		<div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-2xl mx-auto min-h-[60vh]">
 			<h2 className="text-2xl font-bold text-foreground mb-3">
-				Organize Your Research
+				{t("emptyTitle")}
 			</h2>
 			<p className="text-muted-foreground mb-8 max-w-md">
-				Group papers by topic, get focused AI assistance, and streamline your literature reviews.
+				{t("emptySubtitle")}
 			</p>
 
 			{/* CTA buttons */}
@@ -132,7 +134,7 @@ function ProjectsPage() {
 						disabled
 					>
 						<PlusCircle className="mr-2 h-4 w-4" />
-						Create your first project
+						{t("createFirst")}
 					</Button>
 				) : (
 					<Button
@@ -142,13 +144,13 @@ function ProjectsPage() {
 					>
 						<Link href="/projects/create">
 							<PlusCircle className="mr-2 h-4 w-4" />
-							Create your first project
+							{t("createFirst")}
 						</Link>
 					</Button>
 				)}
 				<Button variant="outline" size="lg" asChild>
 					<Link href="/blog/projects">
-						Learn more
+						{t("learnMore")}
 					</Link>
 				</Button>
 			</div>
@@ -157,18 +159,18 @@ function ProjectsPage() {
 			<div className="flex items-center justify-center gap-8 text-blue-500">
 				<div className="flex flex-col items-center gap-1 max-w-24">
 					<Target className="h-5 w-5" />
-					<span className="text-xs font-medium text-foreground">Focus</span>
-					<span className="text-xs text-muted-foreground text-center">Organize by topic or goal</span>
+					<span className="text-xs font-medium text-foreground">{t("featureFocus")}</span>
+					<span className="text-xs text-muted-foreground text-center">{t("featureFocusSub")}</span>
 				</div>
 				<div className="flex flex-col items-center gap-1 max-w-24">
 					<BookOpen className="h-5 w-5" />
-					<span className="text-xs font-medium text-foreground">AI Chat</span>
-					<span className="text-xs text-muted-foreground text-center">Context-aware assistance</span>
+					<span className="text-xs font-medium text-foreground">{t("featureChat")}</span>
+					<span className="text-xs text-muted-foreground text-center">{t("featureChatSub")}</span>
 				</div>
 				<div className="flex flex-col items-center gap-1 max-w-24">
 					<FileText className="h-5 w-5" />
-					<span className="text-xs font-medium text-foreground">Research</span>
-					<span className="text-xs text-muted-foreground text-center">Streamline lit reviews</span>
+					<span className="text-xs font-medium text-foreground">{t("featureResearch")}</span>
+					<span className="text-xs text-muted-foreground text-center">{t("featureResearchSub")}</span>
 				</div>
 			</div>
 		</div>
@@ -183,28 +185,26 @@ function ProjectsPage() {
 						<div className="flex items-start">
 							<Info className="h-4 w-4 mt-1 text-muted-foreground" />
 							<div className="ml-2">
-								<AlertTitle className="text-foreground">Usage summary</AlertTitle>
+								<AlertTitle className="text-foreground">{t("usageTitle")}</AlertTitle>
 								<AlertDescription className="text-muted-foreground">
-									{atProjectLimit
-										? `You've used your available project slots. Upgrade for more, or archive existing projects.`
-										: `You're getting close to your project limit.`}
+									{atProjectLimit ? t("limitReachedDesc") : t("limitNearDesc")}
 								</AlertDescription>
 							</div>
 						</div>
 						<div className="flex items-center gap-x-2">
 							<Button asChild size="sm" variant="outline">
-								<Link href="/pricing">View plans</Link>
+								<Link href="/pricing">{t("viewPlans")}</Link>
 							</Button>
 							<Button variant="ghost" size="sm" onClick={() => setShowUsageAlert(false)} className="self-start">
-								Dismiss
+								{t("dismiss")}
 							</Button>
 						</div>
 					</div>
 					<div className="mt-4 space-y-4">
 						<div>
 							<div className="flex justify-between text-sm text-muted-foreground">
-								<span>Projects: {subscription.usage.projects} used</span>
-								<span>{subscription.limits.projects} total</span>
+								<span>{t("usageProjects", { count: subscription.usage.projects })}</span>
+								<span>{t("usageTotal", { total: subscription.limits.projects })}</span>
 							</div>
 							<Progress value={getProjectUsagePercentage(subscription)} className="h-2 mt-1" />
 						</div>
@@ -213,20 +213,20 @@ function ProjectsPage() {
 			)}
 
 			<div className="flex justify-between items-center mb-4">
-				<h1 className="text-2xl font-bold">Projects</h1>
+				<h1 className="text-2xl font-bold">{t("title")}</h1>
 				<div className="flex gap-2">
 					<ProjectInvitations onInvitationAccepted={getProjects} defaultOpen={openInvites} />
 					{projects.length > 0 && (
 						atProjectLimit ? (
 							<Button className="bg-blue-500 dark:text-card-foreground hover:bg-blue-600 dark:hover:bg-blue-400" disabled>
 								<PlusCircle className="mr-2" />
-								New Project
+								{t("newProject")}
 							</Button>
 						) : (
 							<Button asChild className="bg-blue-500 dark:text-card-foreground hover:bg-blue-600 dark:hover:bg-blue-400">
 								<Link href="/projects/create">
 									<PlusCircle className="mr-2" />
-									New Project
+									{t("newProject")}
 								</Link>
 							</Button>
 						)
@@ -241,7 +241,7 @@ function ProjectsPage() {
 						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 						<Input
 							type="text"
-							placeholder="Search projects..."
+							placeholder={t("searchPlaceholder")}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							className="h-8 pl-9"
@@ -273,10 +273,10 @@ function ProjectsPage() {
 								className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full text-xs text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
 							>
 								<X className="h-3.5 w-3.5" />
-								Clear
+								{t("clear")}
 							</button>
 							<span className="text-xs text-muted-foreground">
-								{filteredProjects.length} of {projects.length} project{projects.length !== 1 ? "s" : ""}
+								{t("filterCount", { shown: filteredProjects.length, total: projects.length })}
 							</span>
 						</>
 					)}
@@ -285,13 +285,13 @@ function ProjectsPage() {
 			{isLoading ? (
 				<div className="flex items-center justify-center py-12">
 					<LoadingIndicator />
-					<span className="ml-3 text-gray-600">Retrieving your projects...</span>
+					<span className="ml-3 text-gray-600">{t("loadingList")}</span>
 				</div>
 			) : error ? (
 				<div className="flex flex-col items-center justify-center py-12">
-					<p className="text-red-500 mb-4">Failed to fetch projects. Please try again.</p>
+					<p className="text-red-500 mb-4">{t("fetchFailed")}</p>
 					<Button onClick={getProjects} variant="outline">
-						Try Again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : projects.length === 0 ? (
@@ -301,15 +301,15 @@ function ProjectsPage() {
 					<div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-4">
 						<Search className="w-8 h-8 text-muted-foreground" />
 					</div>
-					<h3 className="text-lg font-semibold mb-2">No projects match your filters</h3>
+					<h3 className="text-lg font-semibold mb-2">{t("noMatchTitle")}</h3>
 					<p className="text-muted-foreground mb-4 max-w-md">
 						{searchQuery.trim()
-							? `No projects found matching "${searchQuery}"`
-							: "No projects match the selected filters"}
+							? t("noMatchQuery", { query: searchQuery })
+							: t("noMatchFilters")}
 					</p>
 					<Button variant="outline" onClick={clearAllFilters}>
 						<X className="mr-2 h-4 w-4" />
-						Clear Filters
+						{t("clearFilters")}
 					</Button>
 				</div>
 			) : (
@@ -319,8 +319,8 @@ function ProjectsPage() {
 						atProjectLimit ? (
 							<div className="flex cursor-not-allowed items-center gap-3 px-3 py-2.5 text-muted-foreground/60">
 								<Plus className="h-4 w-4" aria-hidden />
-								<span className="text-sm font-medium">New Project</span>
-								<span className="text-xs">Upgrade to create more</span>
+								<span className="text-sm font-medium">{t("newProject")}</span>
+								<span className="text-xs">{t("upgradeToCreate")}</span>
 							</div>
 						) : (
 							<Link
@@ -328,7 +328,7 @@ function ProjectsPage() {
 								className="flex items-center gap-3 px-3 py-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 							>
 								<Plus className="h-4 w-4" aria-hidden />
-								<span className="text-sm font-medium">New Project</span>
+								<span className="text-sm font-medium">{t("newProject")}</span>
 							</Link>
 						)
 					)}
@@ -343,11 +343,18 @@ function ProjectsPage() {
 
 export default function Projects() {
 	return (
-		<Suspense fallback={<div className="flex items-center justify-center py-12">
-			<LoadingIndicator />
-			<span className="ml-3 text-gray-600">Loading...</span>
-		</div>}>
+		<Suspense fallback={<SuspenseFallback />}>
 			<ProjectsPage />
 		</Suspense>
 	)
+}
+
+function SuspenseFallback() {
+	const t = useTranslations("projects");
+	return (
+		<div className="flex items-center justify-center py-12">
+			<LoadingIndicator />
+			<span className="ml-3 text-gray-600">{t("loading")}</span>
+		</div>
+	);
 }

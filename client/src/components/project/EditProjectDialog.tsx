@@ -17,6 +17,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
+import { useTranslations } from "next-intl";
 
 interface EditProjectDialogProps {
     open: boolean;
@@ -26,6 +27,7 @@ interface EditProjectDialogProps {
 // Edit the project's title + description. Lives in the workspace header so
 // it's reachable from every project route.
 export function EditProjectDialog({ open, onOpenChange }: EditProjectDialogProps) {
+    const t = useTranslations("editProject");
     const { project, refetchProject } = useProjectWorkspace();
     const [currentTitle, setCurrentTitle] = useState("");
     const [currentDescription, setCurrentDescription] = useState("");
@@ -66,15 +68,15 @@ export function EditProjectDialog({ open, onOpenChange }: EditProjectDialogProps
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>Edit Project</AlertDialogTitle>
+                    <AlertDialogTitle>{t("title")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Update the title and description for your project.
+                        {t("description")}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="title" className="text-right">
-                            Title
+                            {t("titleLabel")}
                         </Label>
                         <Input
                             id="title"
@@ -85,7 +87,7 @@ export function EditProjectDialog({ open, onOpenChange }: EditProjectDialogProps
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="description" className="text-right">
-                            Description
+                            {t("descriptionLabel")}
                         </Label>
                         <Textarea
                             id="description"
@@ -96,8 +98,8 @@ export function EditProjectDialog({ open, onOpenChange }: EditProjectDialogProps
                     </div>
                 </div>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleUpdateProject}>Save</AlertDialogAction>
+                    <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleUpdateProject}>{t("save")}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
@@ -106,14 +108,15 @@ export function EditProjectDialog({ open, onOpenChange }: EditProjectDialogProps
 
 // Convenience: dialog + its trigger state, rendered as a hover-revealed pencil.
 export function EditProjectButton({ className }: { className?: string }) {
+    const t = useTranslations("editProject");
     const [open, setOpen] = useState(false);
     return (
         <>
             <button
                 onClick={() => setOpen(true)}
                 className={className}
-                aria-label="Edit project title and description"
-                title="Edit project"
+                aria-label={t("editAria")}
+                title={t("editTitle")}
             >
                 <Pencil className="h-3 w-3" />
             </button>

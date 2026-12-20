@@ -7,6 +7,7 @@ import { PaperHighlightAnnotation } from "@/lib/schema";
 import { cn, formatAnnotationDate, getAlphaHashToBackgroundColor, getInitials } from "@/lib/utils";
 import { CollapsibleNoteText } from "@/components/CollapsibleNoteText";
 import { File, Pencil, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 interface InlineAnnotationCardProps {
@@ -42,6 +43,7 @@ export function InlineAnnotationCard({
     onHeightChange,
     onCardFocus,
 }: InlineAnnotationCardProps) {
+    const t = useTranslations('annotationCard');
     const isNewThread = annotations.length === 0;
     const canWrite = Boolean(addAnnotation);
 
@@ -67,7 +69,7 @@ export function InlineAnnotationCard({
     /** Reply row (pill or expanded); used to collapse reply when clicking elsewhere on the card */
     const replySectionRef = useRef<HTMLDivElement>(null);
 
-    const displayName = user?.name || "Anonymous";
+    const displayName = user?.name || t("anonymous");
     const avatarBg = user?.name ? getAlphaHashToBackgroundColor(user.name) : "bg-muted";
 
     const sortedThread = useMemo(
@@ -292,7 +294,7 @@ export function InlineAnnotationCard({
                         </Avatar>
                         <div className="flex flex-col leading-tight flex-1 min-w-0">
                             <span className="text-sm font-medium">{displayName}</span>
-                            <span className="text-xs text-muted-foreground">Just now</span>
+                            <span className="text-xs text-muted-foreground">{t("justNow")}</span>
                         </div>
                         {canWrite && (
                             <Button
@@ -301,7 +303,7 @@ export function InlineAnnotationCard({
                                 className="h-6 w-6 text-muted-foreground hover:text-foreground flex-shrink-0"
                                 onClick={(e) => { e.stopPropagation(); onClose(); }}
                                 onMouseDown={(e) => e.stopPropagation()}
-                                title="Close"
+                                title={t("close")}
                             >
                                 <X size={14} />
                             </Button>
@@ -317,8 +319,8 @@ export function InlineAnnotationCard({
                                     autoResizeContained(e.target);
                                 }}
                                 onKeyDown={handleNewKeyDown}
-                                placeholder="Write your notes here…"
-                                aria-label="New annotation"
+                                placeholder={t("writeNotes")}
+                                aria-label={t("newAnnotationAria")}
                                 className="text-sm text-foreground placeholder:text-muted-foreground resize-none w-full min-h-[4rem] max-h-48 px-3 py-2 overflow-y-auto overflow-x-hidden box-border rounded-md border border-black bg-background focus:outline-none focus:ring-0 focus:border-black dark:border-white dark:focus:border-white"
                                 disabled={isSaving}
                                 rows={3}
@@ -335,7 +337,7 @@ export function InlineAnnotationCard({
                                     onMouseDown={(e) => e.stopPropagation()}
                                     disabled={isSaving}
                                 >
-                                    Cancel
+                                    {t("cancel")}
                                 </Button>
                                 <Button
                                     size="sm"
@@ -347,12 +349,12 @@ export function InlineAnnotationCard({
                                     onMouseDown={(e) => e.stopPropagation()}
                                     disabled={!newContent.trim() || isSaving}
                                 >
-                                    Save
+                                    {t("save")}
                                 </Button>
                             </div>
                         </div>
                     ) : (
-                        <p className="text-sm text-muted-foreground italic">No annotation yet.</p>
+                        <p className="text-sm text-muted-foreground italic">{t("noAnnotationYet")}</p>
                     )}
                 </div>
             ) : (
@@ -404,7 +406,7 @@ export function InlineAnnotationCard({
                                                         setEditContent(ann.content);
                                                     }}
                                                     onMouseDown={(e) => e.stopPropagation()}
-                                                    title="Edit"
+                                                    title={t("editTitle")}
                                                 >
                                                     <Pencil size={12} />
                                                 </Button>
@@ -420,7 +422,7 @@ export function InlineAnnotationCard({
                                                         handleDeleteComment(ann.id);
                                                     }}
                                                     onMouseDown={(e) => e.stopPropagation()}
-                                                    title="Delete"
+                                                    title={t("deleteTitle")}
                                                 >
                                                     <Trash2 size={12} />
                                                 </Button>
@@ -439,7 +441,7 @@ export function InlineAnnotationCard({
                                                 autoResizeContained(e.target);
                                             }}
                                             onKeyDown={handleEditKeyDown(ann.id)}
-                                            aria-label="Edit comment"
+                                            aria-label={t("editCommentAria")}
                                             className="text-sm text-foreground resize-none w-full min-h-[4rem] max-h-48 px-3 py-2 overflow-y-auto overflow-x-hidden box-border rounded-md border border-black bg-background focus:outline-none focus:ring-0 focus:border-black dark:border-white dark:focus:border-white"
                                             disabled={isSaving}
                                             rows={3}
@@ -456,7 +458,7 @@ export function InlineAnnotationCard({
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 disabled={isSaving}
                                             >
-                                                Cancel
+                                                {t("cancel")}
                                             </Button>
                                             <Button
                                                 size="sm"
@@ -468,7 +470,7 @@ export function InlineAnnotationCard({
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 disabled={!editContent.trim() || isSaving}
                                             >
-                                                Save
+                                                {t("save")}
                                             </Button>
                                         </div>
                                     </div>
@@ -483,7 +485,7 @@ export function InlineAnnotationCard({
                         })}
                         {moreCount > 0 && (
                             <p className="text-xs text-muted-foreground">
-                                +{moreCount} more {moreCount === 1 ? "reply" : "replies"} — click to show
+                                {t("moreReplies", { count: moreCount })}
                             </p>
                         )}
                     </div>
@@ -503,7 +505,7 @@ export function InlineAnnotationCard({
                                             autoResizeContained(e.target);
                                         }}
                                         onKeyDown={handleReplyKeyDown}
-                                        placeholder="Write a reply…"
+                                        placeholder={t("writeReply")}
                                         className="text-sm text-foreground placeholder:text-muted-foreground resize-none w-full min-h-[4rem] max-h-48 px-3 py-2 overflow-y-auto overflow-x-hidden box-border rounded-md border border-black bg-background focus:outline-none focus:ring-0 focus:border-black dark:border-white dark:focus:border-white"
                                         disabled={isSaving}
                                         rows={3}
@@ -521,7 +523,7 @@ export function InlineAnnotationCard({
                                             onMouseDown={(e) => e.stopPropagation()}
                                             disabled={isSaving}
                                         >
-                                            Cancel
+                                            {t("cancel")}
                                         </Button>
                                         <Button
                                             size="sm"
@@ -530,7 +532,7 @@ export function InlineAnnotationCard({
                                             onMouseDown={(e) => e.stopPropagation()}
                                             disabled={!replyContent.trim() || isSaving}
                                         >
-                                            Reply
+                                            {t("reply")}
                                         </Button>
                                     </div>
                                 </div>
@@ -545,7 +547,7 @@ export function InlineAnnotationCard({
                                         setIsReplyOpen(true);
                                     }}
                                 >
-                                    Reply…
+                                    {t("replyPill")}
                                 </button>
                             )}
                         </div>

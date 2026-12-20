@@ -39,6 +39,7 @@ import { useAuth } from '@/lib/auth';
 import { useSubscription, getChatCreditUsagePercentage, isChatCreditAtLimit, isChatCreditNearLimit } from '@/hooks/useSubscription';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { getAlphaHashToBackgroundColor, getInitials } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 
 interface SidePanelContentProps {
@@ -97,6 +98,7 @@ export function SidePanelContent({
     onComposeHighlightDismiss,
     addAnnotation,
 }: SidePanelContentProps) {
+    const t = useTranslations('sidePanel');
     const { user } = useAuth();
     const [conversationId, setConversationId] = useState<string | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -127,16 +129,16 @@ export function SidePanelContent({
 
     const END_DELIMITER = "END_OF_STREAM";
 
-    const COMPREHENSIVE_OVERVIEW_DISPLAY = "Create a comprehensive overview";
+    const COMPREHENSIVE_OVERVIEW_DISPLAY = t("starterOverview");
     const COMPREHENSIVE_OVERVIEW_PROMPT = "Create a comprehensive, thoughtful brief for this paper. Separate each section with clear headings covering: Key Takeaways (the main points in 2-3 bullets), Background (the problem and context), Key Contributions (what's novel about this work), Methods (the approach taken), Results (main findings), Limitations (weaknesses of the study), Open Questions (gaps for future research), and Important Figures/Tables (which visuals to pay attention to). This should serve as a helpful guided reading before I dive into the paper myself.";
 
     const defaultStarterQuestions = [
         COMPREHENSIVE_OVERVIEW_DISPLAY,
-        "What is the main research question or hypothesis of this paper?",
-        "What methodology did the authors use?",
-        "What are the key findings and conclusions?",
-        "What are the limitations of this study?",
-        "How does this paper relate to other work in the field?",
+        t("starterQuestion"),
+        t("starterMethodology"),
+        t("starterFindings"),
+        t("starterLimitations"),
+        t("starterRelation"),
     ];
 
     const starterQuestions = useMemo(() => {
@@ -148,14 +150,14 @@ export function SidePanelContent({
 
 
     const chatLoadingMessages = [
-        "Thinking about your question...",
-        "Analyzing the paper...",
-        "Gathering citations...",
-        "Double-checking references...",
-        "Formulating a response...",
-        "Verifying information...",
-        "Crafting insights...",
-        "Synthesizing findings...",
+        t("loadingThinking"),
+        t("loadingAnalyzing"),
+        t("loadingCitations"),
+        t("loadingReferences"),
+        t("loadingFormulating"),
+        t("loadingVerifying"),
+        t("loadingInsights"),
+        t("loadingSynthesizing"),
     ]
 
     const fetchMoreMessages = useCallback(async () => {
@@ -364,10 +366,10 @@ export function SidePanelContent({
 
         const CHAT_CREDIT_TOAST_KEY = "chat_credit_limit_toast_shown";
         if (isChatCreditAtLimit(subscription) && !sessionStorage.getItem(CHAT_CREDIT_TOAST_KEY)) {
-            toast.error("Nice! You've used your chat credits for the week. Upgrade your plan to continue chatting.", {
+            toast.error(t("creditsExhausted"), {
                 duration: 5000,
                 action: {
-                    label: 'Upgrade',
+                    label: t('upgrade'),
                     onClick: () => {
                         window.location.href = '/pricing';
                     }
@@ -699,7 +701,7 @@ export function SidePanelContent({
                         msg.references && msg.references.citations && msg.references.citations.length > 0 && (
                             <div>
                                 <div className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700 flex justify-between items-center" id="references-section">
-                                    <h4 className="text-sm font-semibold">References</h4>
+                                    <h4 className="text-sm font-semibold">{t("references")}</h4>
                                     {msg.role === 'assistant' && (
                                         <ChatMessageActions message={msg.content} references={msg.references} paperTitle={paperData.title} />
                                     )}
@@ -770,10 +772,10 @@ export function SidePanelContent({
                         {
                             rightSideFunction === 'Share' && paperData && (
                                 <div className={`flex flex-col ${heightClass} p-4 space-y-4`}>
-                                    <h3 className="text-lg font-semibold">Share Paper</h3>
+                                    <h3 className="text-lg font-semibold">{t("sharePaper")}</h3>
                                     {paperData.is_public ? (
                                         <div className="space-y-3">
-                                            <p className="text-sm text-muted-foreground">This paper is currently public. Anyone with the link can view it.</p>
+                                            <p className="text-sm text-muted-foreground">{t("paperPublicNote")}</p>
                                             <div className="flex items-center space-x-2">
                                                 <Input
                                                     readOnly
@@ -785,7 +787,7 @@ export function SidePanelContent({
                                                     size="sm"
                                                     onClick={async () => {
                                                         await navigator.clipboard.writeText(`${window.location.origin}/paper/share/${paperData.share_id}`);
-                                                        toast.success("Link copied!");
+                                                        toast.success(t("linkCopied"));
                                                     }}
                                                 >
                                                     Copy Link
@@ -798,19 +800,19 @@ export function SidePanelContent({
                                                 className="w-fit"
                                             >
                                                 {isSharing ? <Loader className="animate-spin mr-2 h-4 w-4" /> : null}
-                                                <LockIcon /> Make Private
+                                                <LockIcon /> {t("makePrivate")}
                                             </Button>
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
-                                            <p className="text-sm text-muted-foreground">Make this paper public to share it with others via a unique link. All of your <b>annotations and chats</b> will be visible to anyone with the link.</p>
+                                            <p className="text-sm text-muted-foreground">{t.rich("paperPrivateNote", { b: (chunks) => <b>{chunks}</b> })}</p>
                                             <Button
                                                 onClick={handleShare}
                                                 disabled={isSharing}
                                                 className="w-fit"
                                             >
                                                 {isSharing ? <Loader className="animate-spin mr-2 h-4 w-4" /> : null}
-                                                <Share2Icon /> Share
+                                                <Share2Icon /> {t("share")}
                                             </Button>
                                         </div>
                                     )}
@@ -861,7 +863,7 @@ export function SidePanelContent({
                                                 }}
                                             >
                                                 <Sparkle className="mr-1" />
-                                                Ask a Question
+                                                {t("askAQuestion")}
                                             </Button>
                                         </div>
                                     </div>
@@ -891,13 +893,13 @@ export function SidePanelContent({
                                         {hasMoreMessages && messages.length > 0 && !isFetchingHistory && (
                                             <div className="text-center py-2">
                                                 {isLoadingMoreMessages ? (
-                                                    <div className="text-sm text-gray-500">Loading messages...</div>
+                                                    <div className="text-sm text-gray-500">{t("loadingMessages")}</div>
                                                 ) : (
                                                     <button
                                                         className="text-sm text-blue-500 hover:text-blue-700"
                                                         onClick={fetchMoreMessages}
                                                     >
-                                                        Load earlier messages
+                                                        {t("loadEarlierMessages")}
                                                     </button>
                                                 )}
                                             </div>
@@ -907,7 +909,7 @@ export function SidePanelContent({
                                                 <>
                                                     {messages.length === 0 && (
                                                         <div className="text-center text-secondary-foreground py-8">
-                                                            What would you like to understand about this paper?
+                                                            {t("chatEmpty")}
                                                         </div>
                                                     )}
 
@@ -919,7 +921,7 @@ export function SidePanelContent({
                                         {errorState && !isStreaming && (
                                             <div className="relative group prose dark:prose-invert p-2 !max-w-full rounded-lg w-full text-primary dark:text-primary-foreground">
                                                 <div className="text-red-500">
-                                                    <p>An error occurred while processing your request.</p>
+                                                    <p>{t("chatError")}</p>
                                                     <Button
                                                         variant="outline"
                                                         className="mt-2"
@@ -933,7 +935,7 @@ export function SidePanelContent({
                                                             inputMessageRef.current?.focus();
                                                         }}
                                                     >
-                                                        Try Again
+                                                        {t("tryAgain")}
                                                     </Button>
                                                 </div>
                                             </div>
@@ -979,7 +981,7 @@ export function SidePanelContent({
                                                             className="mt-0 pt-0 border-t border-gray-300 dark:border-gray-700 flex justify-between items-center"
                                                             id="references-section"
                                                         >
-                                                            <h4 className="text-sm font-semibold">References</h4>
+                                                            <h4 className="text-sm font-semibold">{t("references")}</h4>
                                                             <ChatMessageActions
                                                                 message={streamingChunks.join('')}
                                                                 references={streamingReferences}
@@ -1078,7 +1080,7 @@ export function SidePanelContent({
                                                 value={currentMessage}
                                                 onChange={handleTextareaChange}
                                                 ref={inputMessageRef}
-                                                placeholder="Ask something about this paper."
+                                                placeholder={t("askPlaceholder")}
                                                 className="border-none bg-secondary dark:bg-secondary rounded-md resize-none hover:resize-y p-2 focus-visible:outline-none focus-visible:ring-0 shadow-none min-h-[2rem] max-h-32"
                                                 disabled={isStreaming || (creditUsage?.usagePercentage ?? 0) >= 100}
                                                 onKeyDown={(e) => {
@@ -1111,21 +1113,21 @@ export function SidePanelContent({
                                         {/* Chat Credit Usage Display */}
                                         {creditUsage && creditUsage.showWarning && (
                                             <div className={`text-xs px-2 py-1 ${creditUsage.isCritical ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'} justify-between flex`}>
-                                                <div className="font-semibold">{creditUsage.used} credits used</div>
+                                                <div className="font-semibold">{t("creditsUsed", { count: creditUsage.used })}</div>
                                                 <div className="font-semibold">
                                                     <HoverCard>
                                                         <HoverCardTrigger asChild>
-                                                            <span>{creditUsage.remaining} credits remaining</span>
+                                                            <span>{t("creditsRemaining", { count: creditUsage.remaining })}</span>
                                                         </HoverCardTrigger>
                                                         <HoverCardContent side="top" className="w-48">
-                                                            <p className="text-sm">Resets on {nextMonday.toLocaleDateString()}</p>
+                                                            <p className="text-sm">{t("creditsReset", { date: nextMonday.toLocaleDateString() })}</p>
                                                         </HoverCardContent>
                                                     </HoverCard>
                                                     <Link
                                                         href="/pricing"
                                                         className="text-blue-500 hover:text-blue-700 ml-1"
                                                     >
-                                                        Upgrade
+                                                        {t("upgrade")}
                                                     </Link>
                                                 </div>
                                             </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -28,11 +29,12 @@ const CHECKOUT_POLL_ATTEMPTS = 15;
 const SUBSCRIBED_STATUSES = ["active", "trialing", "past_due"];
 
 function UsageSummary({ summary, seats }: { summary: TeamUsageSummary; seats: number }) {
+    const t = useTranslations("teamDetail");
     const stats = [
-        { label: "Active this week", value: `${summary.active_this_week} of ${summary.members}` },
-        { label: "Questions this week", value: summary.questions_this_week.toLocaleString() },
-        { label: "Papers opened, 30 days", value: summary.papers_opened_this_month.toLocaleString() },
-        { label: "Seats in use", value: `${summary.members} of ${seats}` },
+        { label: t("activeThisWeek"), value: t("ofTwo", { a: summary.active_this_week, b: summary.members }) },
+        { label: t("questionsThisWeek"), value: summary.questions_this_week.toLocaleString() },
+        { label: t("papersOpened30"), value: summary.papers_opened_this_month.toLocaleString() },
+        { label: t("seatsInUse"), value: t("ofTwo", { a: summary.members, b: seats }) },
     ];
     return (
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -50,6 +52,7 @@ function TeamContent() {
     const { teamId } = useParams<{ teamId: string }>();
     const searchParams = useSearchParams();
     const { user } = useAuth();
+    const t = useTranslations("teamDetail");
     const pricing = useTeamPricing();
 
     const [detail, setDetail] = useState<TeamDetail | null>(null);
@@ -121,15 +124,15 @@ function TeamContent() {
             setEditingName(false);
             load();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not rename the team.");
+            toast.error(error instanceof Error ? error.message : t("errRename"));
         }
     };
 
     if (notFound) {
         return (
             <div className="max-w-2xl p-6 space-y-4">
-                <p>This team doesn&apos;t exist, or you&apos;re not on it.</p>
-                <Link href="/team" className="underline">Back to your teams</Link>
+                <p>{t("notFound")}</p>
+                <Link href="/team" className="underline">{t("backToTeams")}</Link>
             </div>
         );
     }
@@ -152,20 +155,20 @@ function TeamContent() {
         <div className="space-y-3">
             <Link href="/team" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="mr-1 h-4 w-4" />
-                Teams
+                {t("teams")}
             </Link>
             <div className="flex items-center gap-3">
                 {editingName ? (
                     <form onSubmit={rename} className="flex gap-2 flex-1">
                         <Input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus />
-                        <Button type="submit" size="sm">Save</Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => setEditingName(false)}>Cancel</Button>
+                        <Button type="submit" size="sm">{t("save")}</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setEditingName(false)}>{t("cancel")}</Button>
                     </form>
                 ) : (
                     <>
                         <h1 className="text-2xl font-bold truncate">{team.name}</h1>
                         {isAdmin && (
-                            <Button variant="ghost" size="sm" onClick={() => setEditingName(true)} aria-label="Rename team">
+                            <Button variant="ghost" size="sm" onClick={() => setEditingName(true)} aria-label={t("renameTeam")}>
                                 <Pencil className="h-4 w-4" />
                             </Button>
                         )}
@@ -182,7 +185,7 @@ function TeamContent() {
                 {header}
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Confirming your payment. This usually takes a few seconds.
+                    {t("confirmingPayment")}
                 </div>
             </div>
         );
@@ -204,7 +207,7 @@ function TeamContent() {
             <div className="max-w-2xl p-6 space-y-8">
                 {header}
                 {team.status === "canceled" && (
-                    <p className="text-sm text-muted-foreground">This team&apos;s plan has ended. Members are back on their own plans until you renew.</p>
+                    <p className="text-sm text-muted-foreground">{t("planEnded")}</p>
                 )}
                 <TeamSetupWizard
                     key={invitations.map((i) => i.id).join()}
@@ -227,7 +230,7 @@ function TeamContent() {
 
             {!team.is_paid && !isAdmin && (
                 <p className="text-sm text-muted-foreground">
-                    This team&apos;s plan isn&apos;t active right now, so you&apos;re on your own plan. Ask a team admin to check billing.
+                    {t("planNotActive")}
                 </p>
             )}
 

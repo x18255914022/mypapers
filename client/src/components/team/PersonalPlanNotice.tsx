@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
     AlertDialog,
@@ -29,6 +30,7 @@ interface PersonalPlanNoticeProps {
  * Canceling stops it renewing; they keep it to the end of the period they've paid for.
  */
 export function PersonalPlanNotice({ teamName, askNow = false, onCanceled }: PersonalPlanNoticeProps) {
+    const t = useTranslations("personalPlan");
     const [asking, setAsking] = useState(askNow);
     const [canceling, setCanceling] = useState(false);
 
@@ -40,13 +42,13 @@ export function PersonalPlanNotice({ teamName, askNow = false, onCanceled }: Per
                 { method: "POST" },
             );
             const until = current_period_end
-                ? ` You keep it until ${new Date(current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.`
+                ? t("toastUntil", { date: new Date(current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) })
                 : "";
-            toast.success(`Your Researcher plan won't renew.${until}`);
+            toast.success(t("toastSuccess", { until }));
             setAsking(false);
             onCanceled();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not cancel your plan.");
+            toast.error(error instanceof Error ? error.message : t("toastError"));
         } finally {
             setCanceling(false);
         }
@@ -58,11 +60,10 @@ export function PersonalPlanNotice({ teamName, askNow = false, onCanceled }: Per
                 <CreditCard className="h-4 w-4" />
                 <AlertDescription className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                     <span>
-                        {teamName} covers your plan, but you&apos;re still paying for a personal Researcher plan.
-                        Cancel it to avoid paying twice.
+                        {t("notice", { teamName })}
                     </span>
                     <Button size="sm" variant="outline" onClick={() => setAsking(true)} className="shrink-0">
-                        Cancel personal plan
+                        {t("cancelButton")}
                     </Button>
                 </AlertDescription>
             </Alert>
@@ -70,15 +71,13 @@ export function PersonalPlanNotice({ teamName, askNow = false, onCanceled }: Per
             <AlertDialog open={asking} onOpenChange={(open) => !canceling && setAsking(open)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Cancel your Researcher plan?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("dialogTitle")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {teamName} now covers your plan, so you don&apos;t need to pay for Researcher too.
-                            It won&apos;t renew, and you keep it until the end of the period you&apos;ve paid for.
-                            Your papers and projects stay as they are.
+                            {t("dialogDescription", { teamName })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={canceling}>Keep paying</AlertDialogCancel>
+                        <AlertDialogCancel disabled={canceling}>{t("keepPaying")}</AlertDialogCancel>
                         <AlertDialogAction
                             disabled={canceling}
                             onClick={(e) => {
@@ -87,7 +86,7 @@ export function PersonalPlanNotice({ teamName, askNow = false, onCanceled }: Per
                             }}
                         >
                             {canceling && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Cancel Researcher
+                            {t("confirmCancel")}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

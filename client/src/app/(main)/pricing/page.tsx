@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Clock, CheckCircle, Gift } from "lucide-react";
 import { useReferralBalance } from "@/hooks/useReferralBalance";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import CheckoutSheet from "./checkout";
@@ -20,7 +21,8 @@ import { useRouter } from "next/navigation";
 const monthlyPrice = 12;
 const annualPrice = 8;
 
-export default function PricingPage() {
+export default function PricingPage() {
+    const t = useTranslations("pricing");
     const [isAnnual, setIsAnnual] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState("basic");
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -94,7 +96,7 @@ export default function PricingPage() {
         } catch (error) {
             console.error('Failed to create portal session:', error);
             // You might want to show a toast notification here
-            toast.error('Failed to open subscription management portal. Please try again later. Contact support if the issue persists.');
+            toast.error(t('errPortal'));
         } finally {
             setIsPortalLoading(false);
         }
@@ -125,7 +127,7 @@ export default function PricingPage() {
             }
         } catch (error) {
             console.error('Failed to schedule interval change:', error);
-            toast.error('Failed to schedule billing change. Please try again later.');
+            toast.error(t('errIntervalChange'));
         } finally {
             setIsIntervalChangeLoading(false);
         }
@@ -139,7 +141,7 @@ export default function PricingPage() {
             });
 
             if (response.success) {
-                toast.success("Scheduled billing change canceled.");
+                toast.success(t("scheduledCanceled"));
 
                 // Flip toggle back to current interval
                 if (userSubscription?.subscription?.interval) {
@@ -157,7 +159,7 @@ export default function PricingPage() {
             }
         } catch (error) {
             console.error('Failed to cancel scheduled change:', error);
-            toast.error('Failed to cancel scheduled change. Please try again later.');
+            toast.error(t('errCancelScheduled'));
         } finally {
             setIsIntervalChangeLoading(false);
         }
@@ -171,8 +173,8 @@ export default function PricingPage() {
             });
 
             if (response.success) {
-                toast.success('Resubscription successful', {
-                    description: 'Thank you for supporting open research! Your subscription has been reactivated.',
+                toast.success(t('resubscribed'), {
+                    description: t('resubscribedBody'),
                 });
 
                 // Add delay to ensure backend state is updated before refreshing
@@ -192,7 +194,7 @@ export default function PricingPage() {
         } catch (error) {
             console.error('Failed to resubscribe:', error);
             // You might want to show an error toast here
-            toast.error('Failed to resubscribe. Please try again later.');
+            toast.error(t('errResubscribe'));
         } finally {
             setIsResubscribeLoading(false);
         }
@@ -226,10 +228,10 @@ export default function PricingPage() {
             <div className="text-center space-y-6">
                 <div className="space-y-3">
                     <h1 className="text-4xl font-light tracking-tight text-slate-900 dark:text-slate-100">
-                        Research Plans
+                        {t("heading")}
                     </h1>
                     <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                        Choose the plan that fits your research workflow.
+                        {t("subheading")}
                     </p>
                 </div>
             </div>
@@ -248,12 +250,12 @@ export default function PricingPage() {
                             {isActiveSubscription ? (
                                 <>
                                     <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
-                                        ${(referralBalance.available_cents / 100).toFixed(0)} in referral credit earned
+                                        {t("creditEarned", { dollars: (referralBalance.available_cents / 100).toFixed(0) })}
                                     </p>
                                     <p className="text-xs text-emerald-800/80 dark:text-emerald-200/80 mt-1">
-                                        Credits apply automatically against your invoices.
+                                        {t("creditsApply")}
                                         {referralBalance.pending_cents > 0 &&
-                                            ` $${(referralBalance.pending_cents / 100).toFixed(0)} more clearing soon.`}
+                                            t("moreClearing", { dollars: (referralBalance.pending_cents / 100).toFixed(0) })}
                                     </p>
                                 </>
                             ) : (
@@ -264,15 +266,15 @@ export default function PricingPage() {
                                             const hasCredit = referralBalance.available_cents > 0;
                                             const hasDiscount = referralBalance.referee_discount_available;
                                             if (hasCredit && hasDiscount) {
-                                                return `$${dollars} in referral credit + ${referralBalance.referee_discount_percent}% off your first month`;
+                                                return t("creditAndDiscount", { dollars, percent: referralBalance.referee_discount_percent });
                                             }
-                                            if (hasCredit) return `$${dollars} in referral credit ready`;
-                                            if (hasDiscount) return `${referralBalance.referee_discount_percent}% off your first month`;
-                                            return "Referral benefits ready";
+                                            if (hasCredit) return t("creditReady", { dollars });
+                                            if (hasDiscount) return t("discountReady", { percent: referralBalance.referee_discount_percent });
+                                            return t("benefitsReady");
                                         })()}
                                     </p>
                                     <p className="text-xs text-emerald-800/80 dark:text-emerald-200/80 mt-1">
-                                        Applies automatically at checkout — no code needed.
+                                        {t("appliesAtCheckout")}
                                         {referralBalance.pending_cents > 0 &&
                                             ` $${(referralBalance.pending_cents / 100).toFixed(0)} more clearing soon.`}
                                     </p>
@@ -292,7 +294,7 @@ export default function PricingPage() {
                             "text-xs sm:text-sm font-medium transition-colors",
                             !isAnnual ? "text-slate-900 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"
                         )}>
-                            Monthly
+                            {t("monthly")}
                         </span>
                         {isActiveSubscription ? (
                             <Dialog>
@@ -321,11 +323,10 @@ export default function PricingPage() {
                                         <>
                                             <DialogHeader>
                                                 <DialogTitle className="text-slate-900 dark:text-slate-100">
-                                                    Billing Change Scheduled
+                                                    {t("scheduledTitle")}
                                                 </DialogTitle>
                                                 <DialogDescription className="text-slate-600 dark:text-slate-400">
-                                                    Your plan will switch to {userSubscription.scheduled_change.new_interval === "year" ? "annual" : "monthly"} billing
-                                                    on {formatDate(userSubscription.scheduled_change.effective_date)}. No changes until then.
+                                                    {t("scheduledBody", { interval: userSubscription.scheduled_change.new_interval, date: formatDate(userSubscription.scheduled_change.effective_date) })}
                                                 </DialogDescription>
                                             </DialogHeader>
                                             <div className="flex gap-3 mt-4">
@@ -335,11 +336,11 @@ export default function PricingPage() {
                                                     onClick={handleCancelScheduledChange}
                                                     disabled={isIntervalChangeLoading}
                                                 >
-                                                    {isIntervalChangeLoading ? "Canceling..." : `Keep ${userSubscription.scheduled_change.new_interval === "year" ? "monthly" : "annual"} billing`}
+                                                    {isIntervalChangeLoading ? t("canceling") : t("keepBilling", { interval: userSubscription.scheduled_change.new_interval === "year" ? "month" : "year" })}
                                                 </Button>
                                                 <DialogTrigger asChild>
                                                     <Button className="flex-1 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900">
-                                                        Got it
+                                                        {t("gotIt")}
                                                     </Button>
                                                 </DialogTrigger>
                                             </div>
@@ -348,20 +349,19 @@ export default function PricingPage() {
                                         <>
                                             <DialogHeader>
                                                 <DialogTitle className="text-slate-900 dark:text-slate-100">
-                                                    Change Billing Cycle
+                                                    {t("changeCycleTitle")}
                                                 </DialogTitle>
                                                 <DialogDescription className="text-slate-600 dark:text-slate-400">
-                                                    Your plan will switch to {isAnnual ? "monthly" : "annual"} billing
-                                                    on {userSubscription?.subscription.current_period_end
+                                                    {t("changeCycleBody", { interval: isAnnual ? "month" : "year", date: userSubscription?.subscription.current_period_end
                                                         ? formatDate(userSubscription.subscription.current_period_end)
-                                                        : "the end of your current period"
-                                                    } when your current billing period ends. No immediate charges.
+                                                        : t("endOfPeriodFallback")
+                                                    })}
                                                 </DialogDescription>
                                             </DialogHeader>
                                             <div className="flex gap-3 mt-4">
                                                 <DialogTrigger asChild>
                                                     <Button variant="outline" className="flex-1">
-                                                        Cancel
+                                                        {t("cancel")}
                                                     </Button>
                                                 </DialogTrigger>
                                                 <Button
@@ -369,7 +369,7 @@ export default function PricingPage() {
                                                     onClick={() => handleIntervalChange(isAnnual ? "month" : "year")}
                                                     disabled={isIntervalChangeLoading}
                                                 >
-                                                    {isIntervalChangeLoading ? "Scheduling..." : `Switch to ${isAnnual ? "Monthly" : "Annual"}`}
+                                                    {isIntervalChangeLoading ? t("scheduling") : t("switchTo", { interval: isAnnual ? "month" : "year" })}
                                                 </Button>
                                             </div>
                                         </>
@@ -402,10 +402,10 @@ export default function PricingPage() {
                                 "text-xs sm:text-sm font-medium transition-colors",
                                 isAnnual ? "text-slate-900 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"
                             )}>
-                                Annual
+                                {t("annual")}
                             </span>
                             <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-0 text-xs px-2 py-0.5">
-                                {isCurrentlySubscribed && isAnnual ? `Saving $${annualSavings}/year!` : `Save $${annualSavings}/year`}
+                                {isCurrentlySubscribed && isAnnual ? t("savingBadge", { amount: annualSavings }) : t("saveBadge", { amount: annualSavings })}
                             </Badge>
                         </div>
                     </div>
@@ -420,16 +420,16 @@ export default function PricingPage() {
                     <CardHeader className="pb-4">
                         <div className="space-y-2">
                             <CardTitle className="text-xl font-medium text-slate-900 dark:text-slate-100">
-                                Base
+                                {t("baseTitle")}
                             </CardTitle>
                             <CardDescription className="text-slate-600 dark:text-slate-400">
-                                Perfect for getting started with research
+                                {t("baseDescription")}
                             </CardDescription>
                         </div>
                         <div className="pt-4">
                             <div className="text-3xl font-light text-slate-900 dark:text-slate-100">
                                 $0
-                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">/month</span>
+                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">{t("perMonth")}</span>
                             </div>
                         </div>
                     </CardHeader>
@@ -440,7 +440,7 @@ export default function PricingPage() {
                             onClick={() => { window.location.href = '/login' }}
                             disabled={isActiveSubscription || !!coveringTeam}
                         >
-                            {coveringTeam ? "Team Plan Active" : isActiveSubscription ? "Researcher Plan Active" : "Get Started"}
+                            {coveringTeam ? t("teamPlanActive") : isActiveSubscription ? t("researcherPlanActive") : t("getStarted")}
                         </Button>
                     </CardContent>
                 </Card>
@@ -459,49 +459,49 @@ export default function PricingPage() {
                                 ? "bg-blue-800 dark:bg-blue-200 text-white dark:text-slate-900"
                                 : "bg-blue-900 dark:bg-blue-100 text-white dark:text-slate-900"
                         )}>
-                            {isActiveSubscription ? "Your Plan" : "Recommended"}
+                            {isActiveSubscription ? t("yourPlan") : t("recommended")}
                         </Badge>
                     </div>}
                     <CardHeader className="pb-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
                                 <CardTitle className="text-xl font-medium text-slate-900 dark:text-slate-100">
-                                    Researcher
+                                    {t("researcherTitle")}
                                 </CardTitle>
                                 {isActiveSubscription && (
                                     <CheckCircle className="h-5 w-5 text-slate-700 dark:text-slate-300" />
                                 )}
                             </div>
                             <CardDescription className="text-slate-600 dark:text-slate-400">
-                                For independent researchers and academics
+                                {t("researcherDescription")}
                             </CardDescription>
                         </div>
                         <div className="pt-4">
                             <div className="text-3xl font-light text-slate-900 dark:text-slate-100">
                                 ${isAnnual ? annualPrice : monthlyPrice}
-                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">/month</span>
+                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">{t("perMonth")}</span>
                             </div>
                             {isAnnual && (
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                                    Billed annually at ${annualPrice * 12}/year
+                                    {t("billedAnnually", { amount: annualPrice * 12 })}
                                 </p>
                             )}
                         </div>
                         {isCurrentlySubscribed && (
                             <div className="flex flex-wrap items-center gap-2 mt-2">
                                 <Badge variant="outline" className="border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
-                                    {isCanceled ? "Expires" : "Renews"} {userSubscription?.subscription.current_period_end &&
+                                    {isCanceled ? t("expires") : t("renews")} {userSubscription?.subscription.current_period_end &&
                                         formatDate(userSubscription.subscription.current_period_end)
                                     }
                                 </Badge>
                                 {isIntervalChangeLoading && (
                                     <Badge variant="secondary" className="text-xs">
-                                        Updating...
+                                        {t("updating")}
                                     </Badge>
                                 )}
                                 {userSubscription?.scheduled_change && (
                                     <Badge variant="secondary" className="text-xs bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 whitespace-normal text-left">
-                                        Switching to {userSubscription.scheduled_change.new_interval === "year" ? "annual" : "monthly"} on {formatDate(userSubscription.scheduled_change.effective_date)}
+                                        {t("switchingTo", { interval: userSubscription.scheduled_change.new_interval, date: formatDate(userSubscription.scheduled_change.effective_date) })}
                                     </Badge>
                                 )}
                             </div>
@@ -514,10 +514,10 @@ export default function PricingPage() {
                                 <div className="flex items-start gap-2">
                                     <Clock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                     <div>
-                                        <span className="font-medium">Subscription Canceled</span>
+                                        <span className="font-medium">{t("canceledTitle")}</span>
                                         <p className="text-muted-foreground mt-0.5">
-                                            Ends on {userSubscription?.subscription.current_period_end &&
-                                                formatDate(userSubscription.subscription.current_period_end)}. Reactivate anytime before this date.
+                                            {t("endsOn", { date: userSubscription?.subscription.current_period_end ?
+                                                formatDate(userSubscription.subscription.current_period_end) : "" })}
                                         </p>
                                     </div>
                                 </div>
@@ -529,10 +529,10 @@ export default function PricingPage() {
                                 <div className="flex items-start gap-2">
                                     <Clock className="h-4 w-4 text-amber-700 dark:text-amber-300 mt-0.5 shrink-0" />
                                     <div>
-                                        <span className="font-medium text-amber-900 dark:text-amber-100">Subscription Ending</span>
+                                        <span className="font-medium text-amber-900 dark:text-amber-100">{t("endingTitle")}</span>
                                         <p className="text-amber-700 dark:text-amber-300 mt-0.5">
-                                            Ends on {userSubscription?.subscription?.current_period_end &&
-                                                formatDate(userSubscription.subscription.current_period_end)}. Reactivate anytime before this date.
+                                            {t("endsOn", { date: userSubscription?.subscription?.current_period_end ?
+                                                formatDate(userSubscription.subscription.current_period_end) : "" })}
                                         </p>
                                     </div>
                                 </div>
@@ -544,9 +544,9 @@ export default function PricingPage() {
                                 <div className="flex items-start gap-2">
                                     <Clock className="h-4 w-4 text-amber-700 dark:text-amber-300 mt-0.5 shrink-0" />
                                     <div>
-                                        <span className="font-medium text-amber-900 dark:text-amber-100">Payment Past Due</span>
+                                        <span className="font-medium text-amber-900 dark:text-amber-100">{t("pastDueTitle")}</span>
                                         <p className="text-amber-700 dark:text-amber-300 mt-0.5">
-                                            Please update your payment method to continue your subscription.
+                                            {t("pastDueBody")}
                                         </p>
                                     </div>
                                 </div>
@@ -558,9 +558,9 @@ export default function PricingPage() {
                                 <div className="flex items-start gap-2">
                                     <Clock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                     <div>
-                                        <span className="font-medium">Payment Incomplete</span>
+                                        <span className="font-medium">{t("incompleteTitle")}</span>
                                         <p className="text-muted-foreground mt-0.5">
-                                            Please complete the payment process to activate your subscription.
+                                            {t("incompleteBody")}
                                         </p>
                                     </div>
                                 </div>
@@ -574,7 +574,7 @@ export default function PricingPage() {
                                 onClick={handleManageSubscription}
                                 disabled={isPortalLoading}
                             >
-                                {isPortalLoading ? "Loading..." : "Manage Subscription"}
+                                {isPortalLoading ? t("loading") : t("manageSubscription")}
                             </Button>
                         ) : needsSubscriptionManagement ? (
                             <Button
@@ -582,11 +582,11 @@ export default function PricingPage() {
                                 onClick={handleManageSubscription}
                                 disabled={isPortalLoading}
                             >
-                                {isPortalLoading ? "Loading..." : "Manage Subscription"}
+                                {isPortalLoading ? t("loading") : t("manageSubscription")}
                             </Button>
                         ) : coveringTeam ? (
                             <Button className="w-full font-medium" variant="outline" disabled>
-                                Included in your Team plan
+                                {t("includedInTeam")}
                             </Button>
                         ) : canResubscribe ? (
                             <Button
@@ -594,7 +594,7 @@ export default function PricingPage() {
                                 onClick={handleResubscribe}
                                 disabled={isResubscribeLoading}
                             >
-                                {isResubscribeLoading ? "Reactivating..." : "Reactivate Subscription"}
+                                {isResubscribeLoading ? t("reactivating") : t("reactivateSubscription")}
                             </Button>
                         ) : (
                             <Button
@@ -607,7 +607,7 @@ export default function PricingPage() {
                                     }
                                 }}
                             >
-                                Upgrade to Researcher
+                                {t("upgradeToResearcher")}
                             </Button>
                         )}
                     </CardContent>
@@ -632,7 +632,7 @@ export default function PricingPage() {
                     {coveringTeam && (
                         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                             <Badge className="font-normal px-3 py-1 bg-blue-800 dark:bg-blue-200 text-white dark:text-slate-900">
-                                Your Plan
+                                {t("yourPlan")}
                             </Badge>
                         </div>
                     )}
@@ -640,7 +640,7 @@ export default function PricingPage() {
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
                                 <CardTitle className="text-xl font-medium text-slate-900 dark:text-slate-100">
-                                    Teams
+                                    {t("teamsTitle")}
                                 </CardTitle>
                                 {coveringTeam && (
                                     <CheckCircle className="h-5 w-5 text-slate-700 dark:text-slate-300" />
@@ -648,18 +648,18 @@ export default function PricingPage() {
                             </div>
                             <CardDescription className="text-slate-600 dark:text-slate-400">
                                 {coveringTeam
-                                    ? `Your seat is paid for by ${coveringTeam.name}`
-                                    : "For labs and research groups, billed to one admin"}
+                                    ? t("seatPaidBy", { name: coveringTeam.name })
+                                    : t("teamsDescription")}
                             </CardDescription>
                         </div>
                         <div className="pt-4">
                             <div className="text-3xl font-light text-slate-900 dark:text-slate-100 min-h-9">
                                 {teamPricing && formatPrice(perSeatMonthly(teamPricing, isAnnual ? "year" : "month"))}
-                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">/seat/month</span>
+                                <span className="text-lg font-normal text-slate-500 dark:text-slate-400">{t("perSeatMonth")}</span>
                             </div>
                             {isAnnual && teamPricing && (
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                                    Billed annually at {formatPrice(teamPricing.yearly_per_seat)}/seat/year
+                                    {t("teamsBilledAnnually", { price: formatPrice(teamPricing.yearly_per_seat) })}
                                 </p>
                             )}
                         </div>
@@ -676,7 +676,7 @@ export default function PricingPage() {
                                 router.push(coveringTeam ? `/team/${coveringTeam.id}` : "/team");
                             }}
                         >
-                            {coveringTeam ? "Go to your team" : "Set up a team"}
+                            {coveringTeam ? t("goToTeam") : t("setUpTeam")}
                         </Button>
                     </CardContent>
                 </Card>
@@ -694,7 +694,7 @@ export default function PricingPage() {
             {/* Support Section */}
             <div className="text-center space-y-6 pt-12 border-t border-slate-200 dark:border-slate-700">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Open Paper is a product of{" "}
+                    {t("productOf")}{" "}
                     <a
                         href="https://khoj.dev"
                         target="_blank"
@@ -706,29 +706,28 @@ export default function PricingPage() {
                 </p>
                 <div className="space-y-3">
                     <h3 className="text-xl font-medium text-slate-900 dark:text-slate-100">
-                        Questions about pricing?
+                        {t("questionsHeading")}
                     </h3>
                     <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                        We&apos;re here to help you find the right plan for your research needs.
-                        Our team understands the unique requirements of academic work.
+                        {t("questionsBody")}
                     </p>
                 </div>
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button variant="outline" className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
-                            Contact Support
+                            {t("contactSupport")}
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="border-slate-200 dark:border-slate-700">
                         <DialogHeader>
-                            <DialogTitle className="text-slate-900 dark:text-slate-100">Contact Support</DialogTitle>
+                            <DialogTitle className="text-slate-900 dark:text-slate-100">{t("contactSupport")}</DialogTitle>
                             <DialogDescription className="text-slate-600 dark:text-slate-400">
-                                If you have any questions about our pricing or need help choosing a plan, please reach out to us.
+                                {t("supportBody")}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="mt-4">
                             <p className="text-sm text-slate-600 dark:text-slate-400">
-                                You can email us at{" "}
+                                {t("emailUs")}{" "}
                                 <a href="mailto:saba@openpaper.ai" className="text-slate-900 dark:text-slate-100 underline underline-offset-2">
                                     saba@openpaper.ai
                                 </a>
@@ -741,17 +740,17 @@ export default function PricingPage() {
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Please Log In</DialogTitle>
+                        <DialogTitle>{t("loginTitle")}</DialogTitle>
                         <DialogDescription>
-                            You need to be logged in to view the pricing details.
+                            {t("loginBody")}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex justify-end space-x-2">
                         <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                            Close
+                            {t("close")}
                         </Button>
                         <Button onClick={() => router.push("/login")}>
-                            Log In
+                            {t("logIn")}
                         </Button>
                     </div>
                 </DialogContent>

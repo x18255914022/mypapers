@@ -1,4 +1,5 @@
 "use client"
+import { useTranslations } from "next-intl";
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -25,10 +26,11 @@ export const UsageLimitCard = ({
     subscription: SubscriptionData | null,
     loading: boolean
 }) => {
+    const t = useTranslations("usageLimit");
     if (loading || !subscription) {
         return (
             <div className="p-4 space-y-3">
-                <div className="text-sm font-medium">Loading usage data...</div>
+                <div className="text-sm font-medium">{t("loading")}</div>
             </div>
         );
     }
@@ -66,7 +68,7 @@ export const UsageLimitCard = ({
                 <Progress value={Math.min(percentage, 100)} className="h-2" />
             </div>
             <div className="text-xs text-muted-foreground">
-                {percentage.toFixed(1)}% used
+                {t("usedPercent", { percent: percentage.toFixed(1) })}
             </div>
         </div>
     );
@@ -74,7 +76,7 @@ export const UsageLimitCard = ({
     return (
         <div className="p-4 space-y-4">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Usage Limits</h3>
+                <h3 className="text-sm font-semibold">{t("title")}</h3>
                 <Badge variant={isPaidPlan(subscription.plan) ? "default" : "secondary"}>
                     {PLAN_LABELS[subscription.plan]}
                 </Badge>
@@ -82,14 +84,14 @@ export const UsageLimitCard = ({
 
             <div className="space-y-4">
                 <UsageItem
-                    label="Paper Uploads"
+                    label={t("paperUploads")}
                     used={subscription.usage.paper_uploads}
                     total={subscription.limits.paper_uploads}
                     percentage={getPaperUploadPercentage(subscription)}
                 />
 
                 <UsageItem
-                    label="Storage"
+                    label={t("storage")}
                     used={subscription.usage.knowledge_base_size}
                     total={subscription.limits.knowledge_base_size}
                     percentage={getStorageUsagePercentage(subscription)}
@@ -97,35 +99,35 @@ export const UsageLimitCard = ({
                 />
 
                 <UsageItem
-                    label="Weekly Chat Credits"
+                    label={t("chatCredits")}
                     used={subscription.usage.chat_credits_used}
                     total={subscription.limits.chat_credits_weekly}
                     percentage={getChatCreditUsagePercentage(subscription)}
                 />
 
                 <UsageItem
-                    label="Weekly Audio Overviews"
+                    label={t("audioOverviews")}
                     used={subscription.usage.audio_overviews_used}
                     total={subscription.limits.audio_overviews_weekly}
                     percentage={getAudioOverviewUsagePercentage(subscription)}
                 />
 
                 <UsageItem
-                    label="Weekly Data Tables"
+                    label={t("dataTables")}
                     used={subscription.usage.data_tables_used}
                     total={subscription.limits.data_tables_weekly}
                     percentage={getDataTableUsagePercentage(subscription)}
                 />
 
                 <UsageItem
-                    label="Weekly Discover Searches"
+                    label={t("discoverSearches")}
                     used={subscription.usage.discover_searches_used}
                     total={subscription.limits.discover_searches_weekly}
                     percentage={getDiscoverSearchUsagePercentage(subscription)}
                 />
 
                 <UsageItem
-                    label="Projects"
+                    label={t("projects")}
                     used={subscription.usage.projects}
                     total={subscription.limits.projects}
                     percentage={getProjectUsagePercentage(subscription)}
@@ -135,7 +137,7 @@ export const UsageLimitCard = ({
             <div className="pt-2 border-t">
                 <Link href="/pricing" className="w-full">
                     <Button size="sm" className="w-full">
-                        {isPaidPlan(subscription.plan) ? 'Manage' : 'Upgrade'}
+                        {isPaidPlan(subscription.plan) ? t('manage') : t('upgrade')}
                     </Button>
                 </Link>
             </div>

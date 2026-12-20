@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertCircle, ArrowLeft, Check, Loader2, Tag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const REFERRAL_CODE_PATTERN = /^[A-Z0-9]{4,16}$/;
 const REFERRAL_REDEMPTION_WINDOW_DAYS = 30;
 
 function LoginContent() {
+	const t = useTranslations("login");
 	const { user, loading, error: authError } = useAuth();
 	const [error, setError] = useState<string | null>(null);
 	const router = useRouter();
@@ -62,7 +64,7 @@ function LoginContent() {
 	const applyReferralCode = () => {
 		const normalized = referralCode.trim().toUpperCase();
 		if (!REFERRAL_CODE_PATTERN.test(normalized)) {
-			setEmailError('That referral code doesn’t look right.');
+			setEmailError(t('referralInvalid'));
 			return;
 		}
 		setEmailError(null);
@@ -78,25 +80,25 @@ function LoginContent() {
 		if (errorParam) {
 			switch (errorParam) {
 				case 'callback_failed':
-					setError('Login failed. Please try again.');
+					setError(t('errCallbackFailed'));
 					break;
 				case 'authentication_error':
-					setError('Authentication error occurred. Please try again.');
+					setError(t('errAuthError'));
 					break;
 				case 'missing_code':
-					setError('Authentication code missing. Please try again.');
+					setError(t('errMissingCode'));
 					break;
 				case 'different_provider':
-					setError('This email is already associated with a different sign-in method. Please use your original sign-in method.');
+					setError(t('errDifferentProvider'));
 					break;
 				case 'login_expired':
-					setError('That sign-in link took too long to complete. Please try again.');
+					setError(t('errLoginExpired'));
 					break;
 				case 'login_cancelled':
-					setError('Sign-in was cancelled. Please try again when you’re ready.');
+					setError(t('errLoginCancelled'));
 					break;
 				default:
-					setError('An error occurred during login. Please try again.');
+					setError(t('errGeneric'));
 			}
 		}
 	}, [errorParam]);
@@ -132,13 +134,13 @@ function LoginContent() {
 					setShowOtp(true);
 				}
 			} else {
-				setEmailError(data.message || 'Failed to send verification code.');
+				setEmailError(data.message || t('sendCodeFailed'));
 			}
 		} catch (error) {
 			if (error instanceof Error) {
 				setEmailError(error.message);
 			} else {
-				setEmailError('An unexpected error occurred.');
+				setEmailError(t('unexpectedError'));
 			}
 		} finally {
 			setIsEmailLoading(false);
@@ -150,7 +152,7 @@ function LoginContent() {
 	const handleNameSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!firstName || !lastName) {
-			setEmailError("Please enter your full name.");
+			setEmailError(t("enterFullName"));
 			return;
 		}
 		setIsEmailLoading(true);
@@ -165,13 +167,13 @@ function LoginContent() {
 				setShowNameInput(false);
 				setShowOtp(true);
 			} else {
-				setEmailError(data.message || 'Failed to set name.');
+				setEmailError(data.message || t('setNameFailed'));
 			}
 		} catch (error) {
 			if (error instanceof Error) {
 				setEmailError(error.message);
 			} else {
-				setEmailError('An unexpected error occurred.');
+				setEmailError(t('unexpectedError'));
 			}
 		} finally {
 			setIsEmailLoading(false);
@@ -188,7 +190,7 @@ function LoginContent() {
 			});
 
 			if (!data.success) {
-				setEmailError(data.message || 'Failed to verify code.');
+				setEmailError(data.message || t('verifyFailed'));
 				setIsEmailLoading(false);
 				return;
 			}
@@ -203,7 +205,7 @@ function LoginContent() {
 			if (error instanceof Error) {
 				setEmailError(error.message);
 			} else {
-				setEmailError('An unexpected error occurred.');
+				setEmailError(t('unexpectedError'));
 			}
 		} finally {
 			setIsEmailLoading(false);
@@ -220,19 +222,19 @@ function LoginContent() {
 	}
 
 	let headerContent = {
-		title: "Sign in to Open Paper",
-		description: "Connect with an account to access your papers, projects, and annotations."
+		title: t("titleSignIn"),
+		description: t("descSignIn")
 	};
 
 	if (showNameInput) {
 		headerContent = {
-			title: "What's your name?",
-			description: "This will be displayed on your profile."
+			title: t("titleName"),
+			description: t("descName")
 		};
 	} else if (showOtp) {
 		headerContent = {
-			title: "Check your email",
-			description: `Enter the 6-digit code we sent to ${email}. This will expire in 10 minutes.`,
+			title: t("titleOtp"),
+			description: t("descOtp", { email }),
 		};
 	}
 
@@ -279,14 +281,14 @@ function LoginContent() {
 							<form onSubmit={handleNameSubmit}>
 								<div className="space-y-2">
 									<Input
-										placeholder="First Name"
+										placeholder={t("firstName")}
 										value={firstName}
 										onChange={(e) => setFirstName(e.target.value)}
 										disabled={isEmailLoading}
 										required
 									/>
 									<Input
-										placeholder="Last Name"
+										placeholder={t("lastName")}
 										value={lastName}
 										onChange={(e) => setLastName(e.target.value)}
 										disabled={isEmailLoading}
@@ -297,7 +299,7 @@ function LoginContent() {
 										className="w-full"
 										disabled={isEmailLoading || !firstName || !lastName}
 									>
-										{isEmailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue"}
+										{isEmailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("continue")}
 									</Button>
 								</div>
 							</form>
@@ -306,7 +308,7 @@ function LoginContent() {
 								<div className="space-y-2">
 									<Input
 										type="email"
-										placeholder="m@example.com"
+										placeholder={t("emailPlaceholder")}
 										value={email}
 										onChange={(e) => setEmail(e.target.value)}
 										disabled={isEmailLoading}
@@ -324,8 +326,8 @@ function LoginContent() {
 										className="w-full"
 										disabled={isEmailLoading || !email || (!!TURNSTILE_SITE_KEY && !turnstileToken)}
 									>
-										{isEmailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue with Email"}
-										{!isEmailLoading && lastUsedProvider === 'email' && <Badge variant="secondary" className="ml-auto">Last Used</Badge>}
+										{isEmailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("continueWithEmail")}
+										{!isEmailLoading && lastUsedProvider === 'email' && <Badge variant="secondary" className="ml-auto">{t("lastUsed")}</Badge>}
 									</Button>
 								</div>
 							</form>
@@ -348,13 +350,13 @@ function LoginContent() {
 										onClick={() => setReferralOpen(true)}
 									>
 										<Tag className="h-3 w-3" />
-										Have a referral code?
+										{t("haveReferral")}
 									</button>
 								) : (
 									<div className="space-y-2">
 										<div className="flex gap-2">
 											<Input
-												placeholder="ABCD123"
+												placeholder={t("referralPlaceholder")}
 												value={referralCode}
 												onChange={(e) => {
 													setReferralCode(e.target.value.toUpperCase());
@@ -369,12 +371,12 @@ function LoginContent() {
 												onClick={applyReferralCode}
 												disabled={referralApplied || !referralCode}
 											>
-												{referralApplied ? <Check className="h-4 w-4" /> : 'Apply'}
+												{referralApplied ? <Check className="h-4 w-4" /> : t('apply')}
 											</Button>
 										</div>
 										{referralApplied && (
 											<p className="text-xs text-muted-foreground">
-												50% off your first month — applied at checkout. Redeem within {REFERRAL_REDEMPTION_WINDOW_DAYS} days.
+												{t("referralApplied", { days: REFERRAL_REDEMPTION_WINDOW_DAYS })}
 											</p>
 										)}
 									</div>
@@ -385,10 +387,10 @@ function LoginContent() {
 				</CardContent>
 				<CardFooter className="text-sm text-muted-foreground text-start">
 					<div className="flex flex-wrap gap-1 justify-start">
-						<span>By signing in, you agree to our</span>
-						<Link href="/tos" className="text-primary hover:underline">Terms of Service</Link>
-						<span>and</span>
-						<Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+						<span>{t("tosPrefix")}</span>
+						<Link href="/tos" className="text-primary hover:underline">{t("tosLink")}</Link>
+						<span>{t("and")}</span>
+						<Link href="/privacy" className="text-primary hover:underline">{t("privacyLink")}</Link>
 					</div>
 				</CardFooter>
 			</Card>

@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from './ui/input';
 import { PaperProjectCard } from './PaperProjectCard';
+import { useTranslations } from 'next-intl';
 
 interface PaperProjectsProps {
     id: string;
@@ -36,6 +37,7 @@ interface PaperProjectsProps {
 }
 
 export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
+    const t = useTranslations('paperProjects');
     const [projects, setProjects] = useState<Project[]>([]);
     const { projects: allProjects, isLoading: isLoadingAllProjects } = useProjects(true);
     const [isLoadingProjects, setIsLoadingProjects] = useState(false);
@@ -54,7 +56,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                     setProjects(paperProjects || []);
                 }).catch(err => {
                     console.error("Error fetching projects", err);
-                    toast.error("Error fetching projects");
+                    toast.error(t("errorFetchingProjects"));
                 }).finally(() => {
                     setIsLoadingProjects(false);
                 });
@@ -66,11 +68,11 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
             await fetchFromApi(`/api/projects/papers/${projectId}/${id}`, {
                 method: 'DELETE',
             });
-            toast.success("Paper unlinked from project successfully!");
+            toast.success(t("paperUnlinked"));
             setProjects(prevProjects => prevProjects.filter(p => p.id !== projectId));
         } catch (error) {
             console.error("Failed to unlink paper from project", error);
-            toast.error("Failed to unlink paper from project.");
+            toast.error(t("unlinkFailed"));
         }
     };
 
@@ -81,7 +83,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                 method: 'POST',
                 body: JSON.stringify({ paper_ids: [id] })
             });
-            toast.success("Paper added to project successfully!");
+            toast.success(t("paperAdded"));
 
             const projectToAdd = allProjects.find(p => p.id === projectId);
             if (projectToAdd && !projects.some(p => p.id === projectId)) {
@@ -89,7 +91,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
             }
         } catch (error) {
             console.error("Failed to add paper to project", error);
-            toast.error("Failed to add paper to project.");
+            toast.error(t("addPaperFailed"));
         } finally {
             setAddingToProjectId(null);
         }
@@ -101,20 +103,20 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                 method: "POST",
                 body: JSON.stringify({ title, description }),
             });
-            toast.success("Project created successfully!");
+            toast.success(t("projectCreated"));
 
             await fetchFromApi(`/api/projects/papers/${project.id}`,
                 {
                     method: 'POST',
                     body: JSON.stringify({ paper_ids: [id] })
                 });
-            toast.success("Paper added to project successfully!");
+            toast.success(t("paperAdded"));
 
 
             router.push(`/projects/${project.id}`);
         } catch (error) {
             console.error("Failed to create project", error);
-            toast.error("Failed to create project.");
+            toast.error(t("createProjectFailed"));
         } finally {
             setCreateProjectDialogOpen(false);
         }
@@ -138,15 +140,15 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                     <AlertDialog open={isProjectLimitDialogOpen} onOpenChange={setProjectLimitDialogOpen}>
                         <AlertDialogContent>
                             <AlertDialogHeader>
-                                <AlertDialogTitle>You&apos;re on a roll!</AlertDialogTitle>
+                                <AlertDialogTitle>{t("limitTitle")}</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    You&apos;ve created a lot of great projects. To create more, please upgrade your plan.
+                                    {t("limitDescription")}
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                                 <Link href="/pricing">
-                                    <AlertDialogAction>Upgrade</AlertDialogAction>
+                                    <AlertDialogAction>{t("upgrade")}</AlertDialogAction>
                                 </Link>
                             </AlertDialogFooter>
                         </AlertDialogContent>
@@ -164,8 +166,8 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                 </div>
             ) : projects.length > 0 ? (
                 <>
-                    <h3 className="text-lg font-semibold">Projects</h3>
-                    {view === 'full' && <p className="text-sm text-muted-foreground">This paper is a member of the following projects.</p>}
+                    <h3 className="text-lg font-semibold">{t("projects")}</h3>
+                    {view === 'full' && <p className="text-sm text-muted-foreground">{t("memberOf")}</p>}
                     <div className="space-y-2">
                         {projects.map(project => (
                             <PaperProjectCard
@@ -180,9 +182,9 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                 <>
                     {view === 'full' && (
                         <div className="text-left">
-                            <p className="text-sm text-muted-foreground">Projects help you organize your research. Group papers together to analyze them as a collection.
+                            <p className="text-sm text-muted-foreground">{t("organizeHint")}
                             </p>
-                            <Link href="/projects" className="block underline">View all projects{" "} <ArrowRight className='inline w-4 h-4' /></Link>
+                            <Link href="/projects" className="block underline">{t("viewAllProjects")}{" "} <ArrowRight className='inline w-4 h-4' /></Link>
                             <Button
                                 onClick={() => {
                                     if (isProjectAtLimit(subscription)) {
@@ -193,7 +195,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                                 }}
                                 className="mt-4 w-full"
                             >
-                                Create a Project with this Paper
+                                {t("createWithPaper")}
                             </Button>
                         </div>
                     )}
@@ -201,7 +203,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
             )}
             {view === 'full' && (projectsToAdd.length > 0 || isLoadingAllProjects) && (
                 <div className="pt-4 mt-4 border-t">
-                    <h3 className="text-lg font-semibold mb-2">Add to Projects</h3>
+                    <h3 className="text-lg font-semibold mb-2">{t("addToProjects")}</h3>
                     {(isLoadingProjects || isLoadingAllProjects) ? (
                         <div className="flex items-center justify-center py-4">
                             <Loader className="animate-spin mr-2 h-4 w-4" />
@@ -209,7 +211,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                     ) : (
                         <div className="space-y-2">
                             <Input
-                                placeholder="Search projects..."
+                                placeholder={t("searchProjects")}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="mb-2"
@@ -238,7 +240,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                                 ))}
                             </div>
                             {filteredProjectsToAdd.length === 0 && (
-                                <p className="text-sm text-muted-foreground text-center">No projects found.</p>
+                                <p className="text-sm text-muted-foreground text-center">{t("noProjectsFound")}</p>
                             )}
                         </div>
                     )}

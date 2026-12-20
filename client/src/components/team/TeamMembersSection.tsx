@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -48,12 +49,14 @@ type PendingRemoval = { member: TeamMember; isSelf: boolean } | null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function formatLastActive(iso: string | null): string {
-    if (!iso) return "Not yet";
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+export function formatLastActive(iso: string | null, t: Translator): string {
+    if (!iso) return t("notYet");
     const days = Math.floor((Date.now() - new Date(iso).getTime()) / DAY_MS);
-    if (days < 1) return "Today";
-    if (days === 1) return "Yesterday";
-    if (days < 30) return `${days} days ago`;
+    if (days < 1) return t("today");
+    if (days === 1) return t("yesterday");
+    if (days < 30) return t("daysAgo", { count: days });
     return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
@@ -67,6 +70,7 @@ export function TeamMembersSection({
     onChanged,
     onLeft,
 }: TeamMembersSectionProps) {
+    const t = useTranslations("teamMembers");
     const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval>(null);
     const usageByUser = new Map((usage?.members ?? []).map((u) => [u.user_id, u]));
     // A team always keeps an admin, so its only admin can't leave or step down.
@@ -84,7 +88,7 @@ export function TeamMembersSection({
             });
             onChanged();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not change the role.");
+            toast.error(error instanceof Error ? error.message : t("errRole"));
         }
     };
 
@@ -99,7 +103,7 @@ export function TeamMembersSection({
                 onChanged();
             }
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not remove them from the team.");
+            toast.error(error instanceof Error ? error.message : t("errRemove"));
         } finally {
             setPendingRemoval(null);
         }
@@ -108,21 +112,21 @@ export function TeamMembersSection({
     return (
         <section className="space-y-4">
             <div className="space-y-1">
-                <h2 className="text-lg font-medium">Members</h2>
+                <h2 className="text-lg font-medium">{t("title")}</h2>
                 {isAdmin && (
                     <p className="text-sm text-muted-foreground">
-                        Questions are from the last 7 days and papers opened from the last 30. Limits apply to each seat separately; chat credits reset weekly.
+                        {t("usageHint")}
                     </p>
                 )}
             </div>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Member</TableHead>
-                        {isAdmin && <TableHead>Last active</TableHead>}
-                        {isAdmin && <TableHead className="text-right hidden sm:table-cell" title="Questions asked in the last 7 days">Questions</TableHead>}
-                        {isAdmin && <TableHead className="text-right hidden sm:table-cell" title="Papers opened in the last 30 days">Papers</TableHead>}
-                        {isAdmin && <TableHead className="text-right hidden md:table-cell" title="Share of this week's chat credits used">Credits</TableHead>}
+                        <TableHead>{t("colMember")}</TableHead>
+                        {isAdmin && <TableHead>{t("colLastActive")}</TableHead>}
+                        {isAdmin && <TableHead className="text-right hidden sm:table-cell" title={t("questionsTitle")}>{t("colQuestions")}</TableHead>}
+                        {isAdmin && <TableHead className="text-right hidden sm:table-cell" title={t("papersTitle")}>{t("colPapers")}</TableHead>}
+                        {isAdmin && <TableHead className="text-right hidden md:table-cell" title={t("creditsTitle")}>{t("colCredits")}</TableHead>}
                         <TableHead className="w-10" />
                     </TableRow>
                 </TableHeader>
@@ -138,18 +142,18 @@ export function TeamMembersSection({
                                         <div className="min-w-0">
                                             <p className="font-medium truncate">
                                                 {member.name || member.email}
-                                                {isSelf && <span className="text-muted-foreground font-normal"> (you)</span>}
+                                                {isSelf && <span className="text-muted-foreground font-normal"> {t("youSuffix")}</span>}
                                             </p>
                                             {member.name && (
                                                 <p className="text-xs text-muted-foreground truncate">{member.email}</p>
                                             )}
                                         </div>
-                                        {member.role === "admin" && <Badge variant="secondary">Admin</Badge>}
+                                        {member.role === "admin" && <Badge variant="secondary">{t("adminBadge")}</Badge>}
                                     </div>
                                 </TableCell>
                                 {isAdmin && (
                                     <TableCell className="text-muted-foreground whitespace-nowrap">
-                                        {memberUsage ? formatLastActive(memberUsage.last_active_at) : "—"}
+                                        {memberUsage ? formatLastActive(memberUsage.last_active_at, t) : "—"}
                                     </TableCell>
                                 )}
                                 {isAdmin && (
@@ -171,29 +175,29 @@ export function TeamMembersSection({
                                     {(isAdmin || isSelf) && (
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="sm" aria-label={`Actions for ${member.name || member.email}`}>
+                                                <Button variant="ghost" size="sm" aria-label={t("actionsAria", { name: member.name || member.email || "" })}>
                                                     <MoreHorizontal className="h-4 w-4" />
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
                                                 {isAdmin && member.role === "member" && (
-                                                    <DropdownMenuItem onClick={() => setRole(member, "admin")}>Make admin</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => setRole(member, "admin")}>{t("makeAdmin")}</DropdownMenuItem>
                                                 )}
                                                 {isAdmin && member.role === "admin" && (
-                                                    <DropdownMenuItem disabled={isSoleAdmin} onClick={() => setRole(member, "member")}>Remove admin</DropdownMenuItem>
+                                                    <DropdownMenuItem disabled={isSoleAdmin} onClick={() => setRole(member, "member")}>{t("removeAdmin")}</DropdownMenuItem>
                                                 )}
                                                 <DropdownMenuItem
                                                     className="text-destructive"
                                                     disabled={isSoleAdmin}
                                                     onClick={() => setPendingRemoval({ member, isSelf })}
                                                 >
-                                                    {isSelf ? "Leave team" : "Remove from team"}
+                                                    {isSelf ? t("leaveTeam") : t("removeFromTeam")}
                                                 </DropdownMenuItem>
                                                 {isSoleAdmin && (
                                                     <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">
                                                         {members.length > 1
-                                                            ? "A team needs an admin. Make another member an admin first."
-                                                            : "A team needs an admin, so its only member can't leave."}
+                                                            ? t("soleAdminMulti")
+                                                            : t("soleAdminSolo")}
                                                     </p>
                                                 )}
                                             </DropdownMenuContent>
@@ -210,18 +214,20 @@ export function TeamMembersSection({
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>
-                            {pendingRemoval?.isSelf ? `Leave ${teamName}?` : `Remove ${pendingRemoval?.member.name || pendingRemoval?.member.email}?`}
+                            {pendingRemoval?.isSelf
+                                ? t("leaveDialogTitle", { teamName })
+                                : t("removeDialogTitle", { name: pendingRemoval?.member.name || pendingRemoval?.member.email || "" })}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                             {pendingRemoval?.isSelf
-                                ? "You'll go back to your own plan. Your papers and projects stay with you."
-                                : "They'll go back to their own plan, and their papers and projects stay with them. The seat stays paid for, so you can invite someone else."}
+                                ? t("leaveDialogBody")
+                                : t("removeDialogBody")}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                         <AlertDialogAction onClick={remove}>
-                            {pendingRemoval?.isSelf ? "Leave" : "Remove"}
+                            {pendingRemoval?.isSelf ? t("leave") : t("remove")}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

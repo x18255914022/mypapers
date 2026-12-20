@@ -4,12 +4,14 @@ import { Loader } from 'lucide-react';
 import React from 'react';
 import { useState } from 'react';
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface PaperImageViewProps {
     paperId: string;
 }
 
 export default function PaperImageView({ paperId }: PaperImageViewProps) {
+    const t = useTranslations('paperImage');
     const [loadingImages, setLoadingImages] = useState(true);
     const [paperImages, setPaperImages] = useState<PaperImage[]>([]);
 
@@ -33,7 +35,7 @@ export default function PaperImageView({ paperId }: PaperImageViewProps) {
     }, [paperId]);
 
     if (paperImages.length === 0 && !loadingImages) {
-        return <div>No images found.</div>;
+        return <div>{t('noImagesFound')}</div>;
     }
 
     return (
@@ -45,7 +47,7 @@ export default function PaperImageView({ paperId }: PaperImageViewProps) {
                         {loadingImages ? (
                             <div className="flex items-center justify-center py-8">
                                 <Loader className="animate-spin h-6 w-6 text-gray-500" />
-                                <span className="ml-2 text-gray-500">Loading images...</span>
+                                <span className="ml-2 text-gray-500">{t('loadingImages')}</span>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -63,12 +65,12 @@ export default function PaperImageView({ paperId }: PaperImageViewProps) {
                                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                                 <img
                                                     src={image.image_url}
-                                                    alt={image.caption || `Figure ${index + 1}`}
+                                                    alt={image.caption || t('figure', { number: index + 1 })}
                                                     className="w-full h-auto rounded-md"
                                                     style={{ maxHeight: '300px', objectFit: 'contain' }}
                                                 />
                                                 <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
-                                                    Page {image.page_number}
+                                                    {t('page', { number: image.page_number })}
                                                 </div>
                                             </div>
                                             {image.caption && (

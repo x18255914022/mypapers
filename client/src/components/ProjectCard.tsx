@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, FileText, MessageCircle, X, Users, Headphones, Table } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -27,6 +28,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 	onProjectUpdate?: () => void;
 	onUnlink?: () => void;
 }) {
+	const t = useTranslations("projectCard");
 	const [showDeleteAlert, setShowDeleteAlert] = useState(false);
 	const [showEditAlert, setShowEditAlert] = useState(false);
 	const [showUnlinkAlert, setShowUnlinkAlert] = useState(false);
@@ -44,11 +46,11 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 				setShowDeleteAlert(false);
 				onProjectUpdate?.();
 			} else {
-				toast.error('Failed to delete project. Please try again.');
+				toast.error(t('deleteFailed'));
 			}
 		} catch (error) {
 			console.error('An error occurred while deleting the project:', error);
-			toast.error('An unexpected error occurred. Please try again.');
+			toast.error(t('unexpectedError'));
 		}
 	};
 
@@ -68,11 +70,11 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 				setShowEditAlert(false);
 				onProjectUpdate?.();
 			} else {
-				toast.error('Failed to update project. Please try again.');
+				toast.error(t('updateFailed'));
 			}
 		} catch (error) {
 			console.error('An error occurred while updating the project:', error);
-			toast.error('An unexpected error occurred. Please try again.');
+			toast.error(t('unexpectedError'));
 		}
 	};
 
@@ -101,13 +103,13 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 			if (response) {
 				setShowExitAlert(false);
 				onProjectUpdate?.();
-				toast.success('You have left the project.');
+				toast.success(t('leftProject'));
 			} else {
-				toast.error('Failed to exit project. Please try again.');
+				toast.error(t('exitFailed'));
 			}
 		} catch (error) {
 			console.error('An error occurred while exiting the project:', error);
-			toast.error('An unexpected error occurred. Please try again.');
+			toast.error(t('unexpectedError'));
 		}
 	};
 
@@ -176,7 +178,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 							e.preventDefault();
 							setShowUnlinkAlert(true);
 						}}
-						aria-label="Unlink paper from project"
+						aria-label={t("unlinkAria")}
 						className="h-6 w-6 shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
 					>
 						<X className="h-3.5 w-3.5" />
@@ -188,7 +190,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 								variant="ghost"
 								size="icon"
 								onClick={(e) => e.preventDefault()}
-								aria-label="Project actions"
+								aria-label={t("actionsAria")}
 								className="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
 							>
 								<MoreHorizontal className="h-3.5 w-3.5" />
@@ -197,7 +199,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 						<DropdownMenuContent align="end" className="w-32" onClick={(e) => e.stopPropagation()}>
 							{project.role === ProjectRole.Admin && (
 								<DropdownMenuItem onClick={handleEditClick} className="cursor-pointer">
-									Edit
+									{t("edit")}
 								</DropdownMenuItem>
 							)}
 							{project.role === ProjectRole.Admin && (
@@ -205,7 +207,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 									onClick={handleDeleteClick}
 									className="cursor-pointer text-destructive focus:text-destructive"
 								>
-									Delete
+									{t("delete")}
 								</DropdownMenuItem>
 							)}
 							{project.role !== ProjectRole.Admin && (
@@ -213,7 +215,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 									onClick={handleExitClick}
 									className="cursor-pointer text-destructive focus:text-destructive"
 								>
-									Exit
+									{t("exit")}
 								</DropdownMenuItem>
 							)}
 						</DropdownMenuContent>
@@ -224,14 +226,14 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 			<AlertDialog open={showDeleteAlert} onOpenChange={setShowDeleteAlert}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+						<AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							This action cannot be undone. This will permanently delete your project and remove your data from our servers.
+							{t("deleteDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction onClick={deleteProject}>Continue</AlertDialogAction>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						<AlertDialogAction onClick={deleteProject}>{t("continue")}</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
@@ -245,15 +247,15 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 			}}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Edit Project</AlertDialogTitle>
+						<AlertDialogTitle>{t("editTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							Update the title and description for your project.
+							{t("editDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<div className="grid gap-4 py-4">
 						<div className="grid grid-cols-4 items-center gap-4">
 							<Label htmlFor="title" className="text-right">
-								Title
+								{t("titleLabel")}
 							</Label>
 							<Input
 								id="title"
@@ -264,7 +266,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 						</div>
 						<div className="grid grid-cols-4 items-center gap-4">
 							<Label htmlFor="description" className="text-right">
-								Description
+								{t("descriptionLabel")}
 							</Label>
 							<Input
 								id="description"
@@ -275,8 +277,8 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 						</div>
 					</div>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction onClick={handleUpdateProject}>Save</AlertDialogAction>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						<AlertDialogAction onClick={handleUpdateProject}>{t("save")}</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
@@ -284,14 +286,14 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 			<AlertDialog open={showUnlinkAlert} onOpenChange={setShowUnlinkAlert}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Are you sure you want to unlink this paper?</AlertDialogTitle>
+						<AlertDialogTitle>{t("unlinkTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							This action will remove this paper from the project. You can add it back later.
+							{t("unlinkDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction onClick={onUnlink}>Unlink</AlertDialogAction>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						<AlertDialogAction onClick={onUnlink}>{t("unlink")}</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
@@ -299,15 +301,15 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 			<AlertDialog open={showExitAlert} onOpenChange={setShowExitAlert}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Exit Project</AlertDialogTitle>
+						<AlertDialogTitle>{t("exitTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							Are you sure you want to leave this project? You will lose access to all project resources and conversations.
+							{t("exitDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 						<AlertDialogAction onClick={exitProject} className="text-destructive-foreground bg-destructive hover:bg-destructive/90">
-							Exit Project
+							{t("exitConfirm")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

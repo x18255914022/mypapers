@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { File, User as UserIcon } from 'lucide-react';
 
@@ -99,6 +100,7 @@ export function AnnotationsView({
 	addAnnotation,
 	readonly = false,
 }: AnnotationsViewProps) {
+	const t = useTranslations('annotationsView');
 	const firstAnnotationRefs = useRef<Record<string, HTMLDivElement | null>>({});
 	const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 	const composeBlockRef = useRef<HTMLDivElement | null>(null);
@@ -288,7 +290,7 @@ export function AnnotationsView({
 						className="sticky top-0 z-10 border-b border-border bg-background px-4 py-3 shadow-sm"
 					>
 						<p className="text-xs font-medium text-muted-foreground mb-2">
-							New note
+							{t('newNote')}
 						</p>
 						{composeTargetHighlight?.raw_text ? (
 							<div
@@ -319,8 +321,8 @@ export function AnnotationsView({
 									handleComposeCancel();
 								}
 							}}
-							placeholder="Write a note…"
-							aria-label="New note"
+							placeholder={t('writeNote')}
+							aria-label={t('newNoteAria')}
 							className={inlineReplyTextareaClassName}
 							disabled={isComposeSaving}
 							rows={3}
@@ -334,7 +336,7 @@ export function AnnotationsView({
 								onClick={handleComposeCancel}
 								disabled={isComposeSaving}
 							>
-								Cancel
+								{t('cancel')}
 							</Button>
 							<Button
 								type="button"
@@ -343,7 +345,7 @@ export function AnnotationsView({
 								onClick={() => void handleComposeSave()}
 								disabled={isComposeSaving || !composeDraft.trim()}
 							>
-								Save
+								{t('save')}
 							</Button>
 						</div>
 					</div>
@@ -411,7 +413,7 @@ export function AnnotationsView({
 													)}
 												</div>
 												<span className="text-sm font-medium text-foreground">
-													{isAI ? 'Open Paper' : user?.name || 'User'}
+													{isAI ? 'Open Paper' : user?.name || t('userFallback')}
 												</span>
 												<span className="text-xs text-muted-foreground">
 													{formatAnnotationDate(annotation.created_at)}
@@ -428,7 +430,7 @@ export function AnnotationsView({
 									)})}
 									{moreCount > 0 && (
 										<p className="text-xs text-muted-foreground pl-10">
-											+{moreCount} more {moreCount === 1 ? 'reply' : 'replies'} — click to show
+											{t('moreReplies', { count: moreCount })}
 										</p>
 									)}
 								</div>
@@ -457,8 +459,8 @@ export function AnnotationsView({
 														}
 													}}
 													onMouseDown={(e) => e.stopPropagation()}
-													placeholder="Write a reply…"
-													aria-label="Reply"
+													placeholder={t('writeReply')}
+													aria-label={t('replyAria')}
 													className={inlineReplyTextareaClassName}
 													disabled={isReplySaving}
 													rows={3}
@@ -477,7 +479,7 @@ export function AnnotationsView({
 														}}
 														onMouseDown={(e) => e.stopPropagation()}
 													>
-														Cancel
+														{t('cancel')}
 													</Button>
 													<Button
 														type="button"
@@ -490,7 +492,7 @@ export function AnnotationsView({
 														}}
 														onMouseDown={(e) => e.stopPropagation()}
 													>
-														Reply
+														{t('reply')}
 													</Button>
 												</div>
 											</div>
@@ -504,7 +506,7 @@ export function AnnotationsView({
 													setReplyOpen(true);
 												}}
 											>
-												Reply…
+												{t('replyPill')}
 											</button>
 										)}
 									</div>

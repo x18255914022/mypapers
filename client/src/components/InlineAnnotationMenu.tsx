@@ -2,6 +2,7 @@ import {
     PaperHighlight,
 } from '@/lib/schema';
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useRef } from "react";
 import { Button } from "./ui/button";
 import { Bookmark, Copy, Highlighter, MessageCircle, Minus } from "lucide-react";
@@ -62,6 +63,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
         setUserMessageReferences,
         onAnnotate,
     } = props;
+    const t = useTranslations('annotationMenu');
 
     const menuRef = useRef<HTMLDivElement>(null);
     const [menuPosition, setMenuPosition] = useState<{ left: number; top: number } | null>(null);
@@ -157,7 +159,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
                 {!isHighlightInteraction && (
                     <ActionButton
                         icon={<Bookmark size={11} />}
-                        label="Save"
+                        label={t('save')}
                         onClick={(e) => {
                             e.stopPropagation();
                             addHighlight(selectedText, false);
@@ -168,7 +170,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
                 {/* Annotate */}
                 <ActionButton
                     icon={<Highlighter size={11} />}
-                    label="Annotate"
+                    label={t('annotate')}
                     onClick={(e) => {
                         e.stopPropagation();
                         if (tooltipPosition) onAnnotate(tooltipPosition.y);
@@ -184,7 +186,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
                 {/* Ask */}
                 <ActionButton
                     icon={<MessageCircle size={11} />}
-                    label="Ask"
+                    label={t('ask')}
                     onClick={(e) => {
                         e.stopPropagation();
                         setUserMessageReferences(prev =>
@@ -197,7 +199,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
                 {/* Copy */}
                 <ActionButton
                     icon={<Copy size={11} />}
-                    label="Copy"
+                    label={t('copy')}
                     onClick={() => {
                         navigator.clipboard.writeText(selectedText);
                         close();
@@ -208,7 +210,7 @@ export default function InlineAnnotationMenu(props: InlineAnnotationMenuProps) {
                 {isHighlightInteraction && activeHighlight && (
                     <ActionButton
                         icon={<Minus size={11} />}
-                        label="Delete"
+                        label={t('delete')}
                         className="text-destructive hover:text-destructive"
                         onClick={(e) => {
                             e.stopPropagation();

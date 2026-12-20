@@ -4,6 +4,7 @@ import { BasicUser } from '@/lib/auth';
 import { HighlightColor, PaperHighlightAnnotation } from '@/lib/schema';
 import { formatAnnotationDate } from '@/lib/utils';
 import { Check, File, Pencil, Trash2, User as UserIcon, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 // Map highlight color names to bubble background + border classes for annotation notes in the side panel
@@ -32,6 +33,7 @@ export default function Annotation({
     updateAnnotation,
     readonly = false
 }: AnnotationProps) {
+    const t = useTranslations('annotation');
     const [isEditing, setIsEditing] = useState(false);
     const [editedContent, setEditedContent] = useState(annotation.content);
     const [isHovered, setIsHovered] = useState(false);
@@ -73,7 +75,7 @@ export default function Annotation({
                 <div className="flex items-center gap-2">
                     {avatarEl}
                     <span className="text-sm font-medium text-foreground">
-                        {isAI ? 'Open Paper' : user?.name || 'User'}
+                        {isAI ? 'Open Paper' : user?.name || t('userFallback')}
                     </span>
                     <span className="text-xs text-muted-foreground">
                         {formatAnnotationDate(annotation.created_at)}
@@ -88,7 +90,7 @@ export default function Annotation({
                         className="w-full min-h-[60px] text-sm focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-foreground focus-visible:border-foreground"
                         onClick={(e) => e.stopPropagation()}
                         autoFocus
-                        placeholder="Write your annotation..."
+                        placeholder={t('writeAnnotation')}
                     />
 
                     <div className="flex items-center justify-end gap-1 mt-1">
@@ -99,7 +101,7 @@ export default function Annotation({
                             className="h-7 text-xs text-muted-foreground hover:text-foreground"
                         >
                             <X size={12} className="mr-1" />
-                            Cancel
+                            {t('cancel')}
                         </Button>
                         <Button
                             size="sm"
@@ -107,7 +109,7 @@ export default function Annotation({
                             className="h-7 text-xs"
                         >
                             <Check size={12} className="mr-1" />
-                            Save
+                            {t('save')}
                         </Button>
                     </div>
                 </div>
@@ -125,7 +127,7 @@ export default function Annotation({
             <div className="flex items-center gap-2">
                 {avatarEl}
                 <span className="text-sm font-medium text-foreground">
-                    {isAI ? 'Open Paper' : user?.name || 'User'}
+                    {isAI ? 'Open Paper' : user?.name || t('userFallback')}
                 </span>
                 <span className="text-xs text-muted-foreground">
                     {formatAnnotationDate(annotation.created_at)}
@@ -136,14 +138,14 @@ export default function Annotation({
                         <button
                             className="p-1 hover:bg-muted rounded transition-colors"
                             onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}
-                            title="Edit"
+                            title={t('editTitle')}
                         >
                             <Pencil size={12} className="text-muted-foreground hover:text-primary" />
                         </button>
                         <button
                             className="p-1 hover:bg-destructive/10 rounded transition-colors"
                             onClick={(e) => { e.stopPropagation(); removeAnnotation(annotation.id); }}
-                            title="Delete"
+                            title={t('deleteTitle')}
                         >
                             <Trash2 size={12} className="text-muted-foreground hover:text-destructive" />
                         </button>

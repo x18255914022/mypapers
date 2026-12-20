@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TeamInvitationCard } from "@/components/team/TeamInvitationCard";
@@ -15,6 +16,7 @@ import { ChevronRight, Loader2, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 
 export default function TeamsPage() {
+    const t = useTranslations("teamList");
     const pricing = useTeamPricing();
     const [teams, setTeams] = useState<Team[] | null>(null);
     const [invitations, setInvitations] = useState<MyTeamInvitation[]>([]);
@@ -32,7 +34,7 @@ export default function TeamsPage() {
             setPaysPersonally(mine.has_active_personal_subscription);
             setInvitations(pending.invitations);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not load your teams.");
+            toast.error(error instanceof Error ? error.message : t("errLoad"));
             setTeams([]);
         }
     }, []);
@@ -53,7 +55,7 @@ export default function TeamsPage() {
             }
             await load();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Something went wrong.");
+            toast.error(error instanceof Error ? error.message : t("errGeneric"));
         } finally {
             setRespondingTo(null);
         }
@@ -93,18 +95,18 @@ export default function TeamsPage() {
             ) : teams.length === 0 && invitations.length > 0 ? (
                 // Someone who was invited is here to join, not to buy.
                 <p className="text-sm text-muted-foreground">
-                    Running your own lab or group?{" "}
-                    <button className="underline hover:text-foreground" onClick={startSetup}>Set up a team</button>
+                    {t("setupHint")}{" "}
+                    <button className="underline hover:text-foreground" onClick={startSetup}>{t("setUpTeam")}</button>
                 </p>
             ) : teams.length === 0 ? (
                 <TeamLanding pricing={pricing} onStart={startSetup} />
             ) : (
                 <section className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-bold">Your teams</h1>
+                        <h1 className="text-2xl font-bold">{t("yourTeams")}</h1>
                         <Button variant="outline" size="sm" onClick={startSetup}>
                             <Plus className="mr-1 h-4 w-4" />
-                            New team
+                            {t("newTeam")}
                         </Button>
                     </div>
                     {teams.map((team) => (
@@ -116,7 +118,7 @@ export default function TeamsPage() {
                             <div className="flex items-center gap-3 min-w-0">
                                 <Users className="h-5 w-5 text-muted-foreground shrink-0" />
                                 <span className="font-medium truncate">{team.name}</span>
-                                {team.role === "admin" && <Badge variant="secondary">Admin</Badge>}
+                                {team.role === "admin" && <Badge variant="secondary">{t("admin")}</Badge>}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                                 <TeamStatusBadge team={team} />

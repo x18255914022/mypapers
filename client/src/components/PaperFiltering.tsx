@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button"
 import { ChevronsUpDown, Check } from "lucide-react"
 import { PaperItem } from "@/lib/schema";
 import { PaperStatusEnum } from "@/components/utils/PdfStatus";
+import { useTranslations } from "next-intl"
 
 export type Filter = {
     type: "author" | "status" | "tag"
@@ -47,6 +48,7 @@ interface PaperFilteringProps {
 }
 
 export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, sort, showSort = true }: PaperFilteringProps) {
+    const t = useTranslations("paperFiltering")
     const authors = Array.from(new Set(papers.flatMap(p => p.authors || [])))
     const tags = Array.from(new Set(papers.flatMap(p => p.tags?.map(t => t.name) || [])))
 
@@ -77,21 +79,21 @@ export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, 
                         variant="outline"
                         className="w-[200px] justify-between"
                     >
-                        {showSort ? "Filter & Sort" : "Filter"}
+                        {showSort ? t("filterAndSort") : t("filter")}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56">
                     {showSort &&
                         <>
-                            <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                            <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                             <DropdownMenuGroup>
                                 <DropdownMenuItem onSelect={() => handleSelectSort({ type: "publish_date", order: "desc" })}>
-                                    Publish Date (Newest)
+                                    {t("publishDateNewest")}
                                     {isSortActive({ type: "publish_date", order: "desc" }) && <Check className="ml-auto h-4 w-4" />}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => handleSelectSort({ type: "publish_date", order: "asc" })}>
-                                    Publish Date (Oldest)
+                                    {t("publishDateOldest")}
                                     {isSortActive({ type: "publish_date", order: "asc" }) && <Check className="ml-auto h-4 w-4" />}
                                 </DropdownMenuItem>
 
@@ -99,19 +101,19 @@ export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, 
                             <DropdownMenuSeparator />
                         </>
                     }
-                    <DropdownMenuLabel>Filter by</DropdownMenuLabel>
+                    <DropdownMenuLabel>{t("filterBy")}</DropdownMenuLabel>
                     <DropdownMenuGroup>
                         <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>Authors</DropdownMenuSubTrigger>
+                            <DropdownMenuSubTrigger>{t("authors")}</DropdownMenuSubTrigger>
                             <DropdownMenuSubContent className="p-0">
                                 <Command>
                                     <CommandInput
-                                        placeholder="Filter author..."
+                                        placeholder={t("filterAuthor")}
                                         autoFocus={true}
                                         className="h-9"
                                     />
                                     <CommandList>
-                                        <CommandEmpty>No author found.</CommandEmpty>
+                                        <CommandEmpty>{t("noAuthorFound")}</CommandEmpty>
                                         <CommandGroup>
                                             {authors.map(author => (
                                                 <CommandItem
@@ -129,16 +131,16 @@ export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, 
                             </DropdownMenuSubContent>
                         </DropdownMenuSub>
                         <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>Tags</DropdownMenuSubTrigger>
+                            <DropdownMenuSubTrigger>{t("tags")}</DropdownMenuSubTrigger>
                             <DropdownMenuSubContent className="p-0">
                                 <Command>
                                     <CommandInput
-                                        placeholder="Filter tag..."
+                                        placeholder={t("filterTag")}
                                         autoFocus={true}
                                         className="h-9"
                                     />
                                     <CommandList>
-                                        <CommandEmpty>No tags found.</CommandEmpty>
+                                        <CommandEmpty>{t("noTagsFound")}</CommandEmpty>
                                         <CommandGroup>
                                             <CommandItem
                                                 value="No tags"
@@ -146,7 +148,7 @@ export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, 
                                                 className="text-muted-foreground"
                                             >
                                                 {isFilterActive({ type: "tag", value: NO_TAGS_FILTER_VALUE }) && <Check className="mr-2 h-4 w-4" />}
-                                                No tags
+                                                {t("noTagsOption")}
                                             </CommandItem>
                                             {tags.map(tag => (
                                                 <CommandItem
@@ -164,7 +166,7 @@ export function PaperFiltering({ papers, onFilterChange, onSortChange, filters, 
                             </DropdownMenuSubContent>
                         </DropdownMenuSub>
                         <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
+                            <DropdownMenuSubTrigger>{t("status")}</DropdownMenuSubTrigger>
                             <DropdownMenuSubContent className="p-0">
                                 <Command>
                                     <CommandList>

@@ -8,7 +8,8 @@ import { isPaidPlan, isPaperUploadAtLimit, useSubscription } from "@/hooks/useSu
 import { fetchFromApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Loader2, RefreshCw } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ZoteroGuideModal } from "./ZoteroGuideModal";
@@ -48,7 +49,8 @@ function toastFailureGroups(heading: string, groups: FailureGroup[]) {
 	});
 }
 
-export function ZoteroIntegrationCard() {
+export function ZoteroIntegrationCard() {
+	const t = useTranslations("zoteroCard");
 	const { user } = useAuth();
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -161,12 +163,12 @@ export function ZoteroIntegrationCard() {
 		if (!zoteroParam) return;
 
 		if (zoteroParam === "connected") {
-			toast.success("Zotero connected.");
+			toast.success(t("connectedToast"));
 			setRecentImports([]);
 			setRecentImportsLoaded(false);
 			fetchZoteroStatus();
 		} else if (zoteroParam === "error") {
-			toast.error("Failed to connect Zotero.");
+			toast.error(t("connectFailedToast"));
 		}
 
 		router.replace("/settings");
@@ -179,11 +181,11 @@ export function ZoteroIntegrationCard() {
 			if (data.auth_url) {
 				window.location.href = data.auth_url;
 			} else {
-				toast.error("Failed to start Zotero connection.");
+				toast.error(t("startConnectFailed"));
 			}
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Failed to start Zotero connection."
+				error instanceof Error ? error.message : t("startConnectFailed")
 			);
 		} finally {
 			setZoteroActionLoading(false);
@@ -203,7 +205,7 @@ export function ZoteroIntegrationCard() {
 				defaultZoteroSelection(items, remainingSlots, hasAutoSync)
 			);
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : "Failed to load Zotero library.");
+			toast.error(error instanceof Error ? error.message : t("libraryLoadFailed"));
 			setShowLibraryModal(false);
 		} finally {
 			setLibraryLoading(false);
@@ -271,29 +273,29 @@ export function ZoteroIntegrationCard() {
 			});
 			const parts: string[] = [];
 			if (data.imported_count > 0) {
-				parts.push(`Imported ${data.imported_count} paper${data.imported_count === 1 ? "" : "s"}`);
+				parts.push(t("importedParts", { count: data.imported_count }));
 			}
 			if (data.skipped_already_imported > 0) {
-				parts.push(`${data.skipped_already_imported} already imported`);
+				parts.push(t("alreadyImportedParts", { count: data.skipped_already_imported }));
 			}
 		const errorCount = data.errors?.length ?? 0;
 		const hasDetailToast = errorCount > 0 && !!data.errors?.length;
 		if (errorCount > 0 && !hasDetailToast) {
-			parts.push(`${errorCount} failed`);
+			parts.push(t("failedParts", { count: errorCount }));
 		}
 		if (data.imported_count > 0) {
-			toast.success(parts.join("; ") + ". Processing may take a minute per paper.");
+			toast.success(t("importProcessing", { parts: parts.join("; ") }));
 		} else if (errorCount > 0 && !hasDetailToast) {
-			toast.error(parts.join("; ") || "Import failed.");
+			toast.error(parts.join("; ") || t("importFailed"));
 		} else if (parts.length > 0) {
-			toast.success(parts.join("; ") + ".");
+			toast.success(t("importPlain", { parts: parts.join("; ") }));
 		} else if (!hasDetailToast) {
-			toast.info("No new papers to import.");
+			toast.info(t("nothingToImport"));
 		}
 		if (hasDetailToast) {
 			const keyToTitle = new Map(libraryItems.map((i) => [i.zotero_item_key, i.title]));
 			toastFailureGroups(
-				`${errorCount} paper${errorCount === 1 ? "" : "s"} could not be imported`,
+				t("importErrorsHeading", { count: errorCount }),
 				groupFailures(
 					data.errors.map((e) => ({ zotero_item_key: e.zotero_item_key, message: e.error })),
 					(key) => keyToTitle.get(key),
@@ -304,7 +306,7 @@ export function ZoteroIntegrationCard() {
 			await refreshActivePapers();
 			await refetchSubscription();
 		} catch (error) {
-			const msg = error instanceof Error ? error.message : "Failed to import from Zotero.";
+			const msg = error instanceof Error ? error.message : t("importFailedGeneric");
 			if (msg.includes("Upload limit") || msg.includes("paper upload limit")) {
 				toast.warning(msg);
 			} else {
@@ -321,16 +323,16 @@ export function ZoteroIntegrationCard() {
 				method: "DELETE",
 			});
 			if (data.success) {
-				toast.success("Zotero disconnected.");
+				toast.success(t("disconnectedToast"));
 				setRecentImports([]);
 				setRecentImportsLoaded(false);
 				await fetchZoteroStatus();
 			} else {
-				toast.error(data.message || "Failed to disconnect Zotero.");
+				toast.error(data.message || t("disconnectFailed"));
 			}
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Failed to disconnect Zotero."
+				error instanceof Error ? error.message : t("disconnectFailed")
 			);
 		} finally {
 			setZoteroActionLoading(false);
@@ -344,15 +346,15 @@ export function ZoteroIntegrationCard() {
 			const errors = data.errors ?? [];
 			if (data.new_annotations_count > 0) {
 				toast.success(
-					`Synced ${data.new_annotations_count} new annotation${data.new_annotations_count === 1 ? "" : "s"} across ${data.synced_papers_count} paper${data.synced_papers_count === 1 ? "" : "s"}.`
+					t("syncResult", { annotations: data.new_annotations_count, papers: data.synced_papers_count })
 				);
 			} else if (errors.length === 0) {
-				toast.success("Annotations are already up to date.");
+				toast.success(t("syncUpToDate"));
 			}
 			if (errors.length > 0) {
 				const keyToTitle = new Map(errors.map((e) => [e.zotero_item_key, e.title ?? undefined]));
 				toastFailureGroups(
-					`${errors.length} paper${errors.length === 1 ? "" : "s"} could not be synced`,
+					t("syncErrorsHeading", { count: errors.length }),
 					groupFailures(
 						errors.map((e) => ({ zotero_item_key: e.zotero_item_key, message: e.error })),
 						(key) => keyToTitle.get(key),
@@ -362,7 +364,7 @@ export function ZoteroIntegrationCard() {
 			await fetchZoteroStatus();
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Failed to sync Zotero annotations."
+				error instanceof Error ? error.message : t("syncFailed")
 			);
 		} finally {
 			setZoteroSyncLoading(false);
@@ -381,15 +383,15 @@ export function ZoteroIntegrationCard() {
 							/>
 							{!zoteroLoading && zoteroStatus?.connected && (
 								<p className="text-sm text-muted-foreground">
-									Last synced:{" "}
+									{t("lastSynced")}{" "}
 									{zoteroStatus.last_synced_at
 										? formatZoteroLastSynced(zoteroStatus.last_synced_at)
-										: "Not yet"}
+										: t("notYet")}
 								</p>
 							)}
 						{!zoteroLoading && !zoteroStatus?.connected && (
 							<p className="text-sm text-muted-foreground">
-								Link your Zotero library to Open Paper.
+								{t("tagline")}
 							</p>
 						)}
 						{!zoteroLoading && (
@@ -399,7 +401,7 @@ export function ZoteroIntegrationCard() {
 									onClick={() => setShowZoteroGuide(true)}
 									className="underline underline-offset-2 hover:text-foreground transition-colors"
 								>
-									Instructions and troubleshooting
+									{t("instructions")}
 								</button>
 							</p>
 						)}
@@ -416,35 +418,35 @@ export function ZoteroIntegrationCard() {
 										className="h-7 w-7"
 										onClick={handleZoteroSync}
 										disabled={zoteroSyncLoading || zoteroImportLoading || zoteroActionLoading}
-										title="Sync annotations"
-										aria-label="Sync annotations"
+										title={t("syncAnnotations")}
+										aria-label={t("syncAnnotations")}
 									>
 										<RefreshCw className={`h-4 w-4 ${zoteroSyncLoading ? "animate-spin" : ""}`} />
 									</Button>
 								)}
 								<Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-400">
-									Connected
+									{t("connected")}
 								</Badge>
 							</div>
 						) : null}
 					</div>
 
 				{zoteroLoading ? (
-					<p className="text-sm text-muted-foreground">Checking connection…</p>
+					<p className="text-sm text-muted-foreground">{t("checking")}</p>
 				) : zoteroStatus?.connected ? (
 				<div className="space-y-3">
 				<p className="text-sm text-muted-foreground">
-					Import journal articles, conference papers, and preprints from Zotero.{" "}
+					{t("intro")}{" "}
 					{hasAutoSync
-						? "New PDF annotations and new papers are synced automatically every 24 hours."
-						: <>Annotation sync is manual on the Basic plan. <a href="/pricing" className="underline underline-offset-2 hover:text-foreground transition-colors">Upgrade to Researcher</a> for automatic 24-hour sync.</>
+						? t("autoSyncNote")
+						: <>{t("manualSyncNote")} <a href="/pricing" className="underline underline-offset-2 hover:text-foreground transition-colors">{t("upgradeLink")}</a> {t("upgradeSuffix")}</>
 					}
 				</p>
 					{paperUploadsRemaining !== null && paperUploadsTotal !== null && paperUploadsUsed !== null && (
 						<p className="text-xs text-muted-foreground">
 							{atPaperLimit
-								? `Paper limit reached (${paperUploadsUsed}/${paperUploadsTotal}). Delete papers from your Library or upgrade to import more.`
-								: `You can import up to ${paperUploadsRemaining} more paper${paperUploadsRemaining === 1 ? "" : "s"} (${paperUploadsUsed}/${paperUploadsTotal} used).`}
+								? t("paperLimitReached", { used: paperUploadsUsed, total: paperUploadsTotal })
+								: t("slotsLeft", { count: paperUploadsRemaining, used: paperUploadsUsed, total: paperUploadsTotal })}
 						</p>
 					)}
 			<div className="flex flex-wrap gap-2">
@@ -456,7 +458,7 @@ export function ZoteroIntegrationCard() {
 					{zoteroImportLoading ? (
 						<Loader2 className="h-4 w-4 animate-spin mr-2" />
 					) : null}
-					Import
+					{t("import")}
 				</Button>
 				<Button
 					type="button"
@@ -467,7 +469,7 @@ export function ZoteroIntegrationCard() {
 					{zoteroActionLoading ? (
 						<Loader2 className="h-4 w-4 animate-spin mr-2" />
 					) : null}
-					Disconnect
+					{t("disconnect")}
 				</Button>
 			</div>
 					{importProgress !== null && importTotal !== null && (
@@ -476,7 +478,7 @@ export function ZoteroIntegrationCard() {
 					{failedImportGroups.length > 0 && (
 						<div className="rounded-md bg-muted p-3 space-y-2">
 							<p className="text-sm font-medium text-yellow-700 dark:text-yellow-400">
-								Some papers could not be imported
+								{t("someFailed")}
 							</p>
 							<ul className="space-y-2 list-none">
 								{failedImportGroups.map((group) => (
@@ -494,15 +496,12 @@ export function ZoteroIntegrationCard() {
 					) : (
 						<div className="space-y-3">
 							<p className="text-sm text-muted-foreground">
-								Open Paper pulls journal articles, conference papers, and preprints
-								(with PDF attachments) from your Zotero library so you can read and
-								annotate them here.
+								{t("description")}
 							</p>
 							<p className="text-sm text-muted-foreground">
-								It&apos;s a{" "}
-								<span className="font-medium text-foreground">one-way sync</span>:
-								Open Paper only reads from Zotero to bring papers in — it never edits
-								or deletes anything in your Zotero library.
+								{t("oneWayLead")}
+								<span className="font-medium text-foreground">{t("oneWayTerm")}</span>
+								{t("oneWayTail")}
 							</p>
 							<Button
 								type="button"
@@ -512,7 +511,7 @@ export function ZoteroIntegrationCard() {
 								{zoteroActionLoading ? (
 									<Loader2 className="h-4 w-4 animate-spin mr-2" />
 								) : null}
-								Connect Zotero
+								{t("connect")}
 							</Button>
 						</div>
 					)}

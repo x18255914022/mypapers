@@ -12,6 +12,7 @@ import { PaperProjects } from "./PaperProjects";
 import { TagSelector } from "./TagSelector";
 import { fetchFromApi } from "@/lib/api";
 import { useHighlighterHighlights } from "@/components/pdf-viewer/useHighlighterHighlights";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { CitePaperButton } from "./CitePaperButton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,6 +40,7 @@ function EditableField({
     className?: string;
     placeholder?: string;
 }) {
+    const t = useTranslations('paperPreview');
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(value);
     const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -95,7 +97,7 @@ function EditableField({
                     rows={1}
                 />
                 <span className="text-xs text-muted-foreground mt-1 block">
-                    ↵ Enter to save · Esc to cancel
+                    {t("editHint")}
                 </span>
             </div>
         );
@@ -106,7 +108,7 @@ function EditableField({
             className={`group/edit cursor-pointer hover:bg-muted/50 rounded px-1 -mx-1 inline-flex items-center gap-1 ${className}`}
             onClick={() => setEditing(true)}
         >
-            <span>{value || <span className="text-muted-foreground italic">{placeholder || "Click to add"}</span>}</span>
+            <span>{value || <span className="text-muted-foreground italic">{placeholder || t("clickToAdd")}</span>}</span>
             <Pencil className="h-3 w-3 text-muted-foreground opacity-0 group-hover/edit:opacity-100 transition-opacity flex-shrink-0" />
         </span>
     );
@@ -121,6 +123,7 @@ function EditableListField({
     onSave: (values: string[]) => void;
     placeholder?: string;
 }) {
+    const t = useTranslations('paperPreview');
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(values.join(", "));
     const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -175,11 +178,11 @@ function EditableListField({
                     onBlur={cancel}
                     onKeyDown={handleKeyDown}
                     className="text-sm resize-none overflow-hidden"
-                    placeholder={placeholder || "Comma-separated values"}
+                    placeholder={placeholder || t("commaSeparated")}
                     rows={1}
                 />
                 <span className="text-xs text-muted-foreground mt-1 block">
-                    ↵ Enter to save · Esc to cancel
+                    {t("editHint")}
                 </span>
             </div>
         );
@@ -190,13 +193,14 @@ function EditableListField({
             className="group/edit cursor-pointer hover:bg-muted/50 rounded px-1 -mx-1 inline-flex items-center gap-1"
             onClick={() => setEditing(true)}
         >
-            <span>{values.length > 0 ? values.join(", ") : <span className="text-muted-foreground italic">{placeholder || "Click to add"}</span>}</span>
+            <span>{values.length > 0 ? values.join(", ") : <span className="text-muted-foreground italic">{placeholder || t("clickToAdd")}</span>}</span>
             <Pencil className="h-3 w-3 text-muted-foreground opacity-0 group-hover/edit:opacity-100 transition-opacity flex-shrink-0" />
         </span>
     );
 }
 
 export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
+    const t = useTranslations('paperPreview');
     const { highlights } = useHighlighterHighlights(paper.id);
     const [showAllHighlights, setShowAllHighlights] = useState(false);
     const [loadedPaper, setLoadedPaper] = useState<PaperData | null>(null);
@@ -269,7 +273,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                 <div>
                     <Link href={`/paper/${paper.id}`} passHref>
                         <h3 className="font-bold text-lg mb-2 pr-8 hover:underline cursor-pointer flex items-center gap-2">
-                            {paper.title || 'Untitled'}
+                            {paper.title || t('untitled')}
                             <ExternalLink className="h-4 w-4 flex-shrink-0" />
                         </h3>
                     </Link>
@@ -277,14 +281,14 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                         <Link href={`/paper/${paper.id}`} passHref>
                             <Button size="sm" variant="outline" className="h-8 px-3 text-xs">
                                 <FileText className="h-3.5 w-3.5 mr-1.5" />
-                                Open
+                                {t("open")}
                             </Button>
                         </Link>
                         {loadedPaper?.file_url && (
                             <a href={loadedPaper.file_url} target="_blank" rel="noopener noreferrer">
                                 <Button size="sm" variant="outline" className="h-8 px-3 text-xs">
                                     <Download className="h-3.5 w-3.5 mr-1.5" />
-                                    Download
+                                    {t("download")}
                                 </Button>
                             </a>
                         )}
@@ -295,22 +299,22 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                                     <Button size="sm" variant="outline" className="h-8 px-3 text-xs capitalize">
                                         <span className="flex items-center gap-2">
                                             {getStatusIcon(paper.status)}
-                                            {paper.status}
+                                            {t(`status_${paper.status}`)}
                                         </span>
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuItem onClick={() => handleStatusChange(paper, PaperStatusEnum.TODO, setPaper)}>
                                         {getStatusIcon(PaperStatusEnum.TODO)}
-                                        Todo
+                                        {t("status_todo")}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => handleStatusChange(paper, PaperStatusEnum.READING, setPaper)}>
                                         {getStatusIcon(PaperStatusEnum.READING)}
-                                        Reading
+                                        {t("status_reading")}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => handleStatusChange(paper, PaperStatusEnum.COMPLETED, setPaper)}>
                                         {getStatusIcon(PaperStatusEnum.COMPLETED)}
-                                        Completed
+                                        {t("status_completed")}
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
@@ -328,7 +332,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                         <img
                             key={paper.id}
                             src={paper.preview_url}
-                            alt="Paper preview"
+                            alt={t("paperPreviewAlt")}
                             className={`w-full h-auto rounded-md ${!previewLoaded ? "hidden" : ""}`}
                             onLoad={() => setPreviewLoaded(true)}
                         />
@@ -341,27 +345,27 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                         <table className="w-full">
                             <tbody className="divide-y divide-border">
                                 <tr>
-                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Title</td>
+                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldTitle")}</td>
                                     <td className="px-3 py-2">
                                         <EditableField
                                             value={paper.title || ""}
                                             onSave={(value) => updateField({ title: value })}
-                                            placeholder="Add title"
+                                            placeholder={t("addTitle")}
                                         />
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Authors</td>
+                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldAuthors")}</td>
                                     <td className="px-3 py-2">
                                         <EditableListField
                                             values={paper.authors || []}
                                             onSave={(values) => updateField({ authors: values })}
-                                            placeholder="Add authors"
+                                            placeholder={t("addAuthors")}
                                         />
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Published</td>
+                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldPublished")}</td>
                                     <td className="px-3 py-2">
                                         <EditableField
                                             value={paper.publish_date ? new Date(paper.publish_date).toLocaleDateString() : ""}
@@ -370,10 +374,10 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                                                 if (!isNaN(parsed.getTime())) {
                                                     updateField({ publish_date: parsed.toISOString() });
                                                 } else {
-                                                    toast.error("Invalid date format");
+                                                    toast.error(t("invalidDate"));
                                                 }
                                             }}
-                                            placeholder="Add publish date"
+                                            placeholder={t("addPublishDate")}
                                         />
                                     </td>
                                 </tr>
@@ -396,38 +400,38 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                                             <EditableField
                                                 value={loadedPaper.doi || ""}
                                                 onSave={(value) => updateField({ doi: value })}
-                                                placeholder="Add DOI"
+                                                placeholder={t("addDoi")}
                                             />
                                         </td>
                                     </tr>
                                 )}
                                 {loadedPaper && (
                                     <tr>
-                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Journal</td>
+                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldJournal")}</td>
                                         <td className="px-3 py-2">
                                             <EditableField
                                                 value={loadedPaper.journal || ""}
                                                 onSave={(value) => updateField({ journal: value })}
-                                                placeholder="Add journal"
+                                                placeholder={t("addJournal")}
                                             />
                                         </td>
                                     </tr>
                                 )}
                                 {loadedPaper && (
                                     <tr>
-                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Publisher</td>
+                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldPublisher")}</td>
                                         <td className="px-3 py-2">
                                             <EditableField
                                                 value={loadedPaper.publisher || ""}
                                                 onSave={(value) => updateField({ publisher: value })}
-                                                placeholder="Add publisher"
+                                                placeholder={t("addPublisher")}
                                             />
                                         </td>
                                     </tr>
                                 )}
                                 {loadedPaper?.zotero_synced && (
                                     <tr>
-                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Source</td>
+                                        <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldSource")}</td>
                                         <td className="px-3 py-2">
                                             <span className="inline-flex items-center px-2 py-1 bg-red-100 text-red-800 rounded-sm dark:bg-red-900 dark:text-red-200 text-xs">
                                                 Zotero
@@ -436,12 +440,12 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                                     </tr>
                                 )}
                                 <tr>
-                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">Institutions</td>
+                                    <td className="px-3 py-2 text-muted-foreground font-medium text-right whitespace-nowrap align-top w-24">{t("fieldInstitutions")}</td>
                                     <td className="px-3 py-2">
                                         <EditableListField
                                             values={paper.institutions || []}
                                             onSave={(values) => updateField({ institutions: values })}
-                                            placeholder="Add institutions"
+                                            placeholder={t("addInstitutions")}
                                         />
                                     </td>
                                 </tr>
@@ -455,7 +459,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                     <div className="border-t border-border pt-4 mt-4 space-y-2">
                         <h4 className="font-semibold text-sm flex items-center gap-2">
                             <Highlighter className="h-4 w-4 text-yellow-600" />
-                            Highlights ({highlightCount})
+                            {t("highlights")} ({highlightCount})
                         </h4>
                         <div className="space-y-3">
                             {highlights.filter(highlight => highlight.role === 'user').slice(0, showAllHighlights ? undefined : 3).map((highlight) => (
@@ -478,8 +482,8 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                                     onClick={() => setShowAllHighlights(!showAllHighlights)}
                                 >
                                     {showAllHighlights
-                                        ? 'Show less'
-                                        : `+${highlightCount - 3} more highlight${highlightCount - 3 !== 1 ? 's' : ''}`
+                                        ? t("showLess")
+                                        : t("moreHighlights", { count: highlightCount - 3 })
                                     }
                                 </Button>
                             )}
@@ -490,7 +494,7 @@ export function PaperPreview({ paper, onClose, setPaper }: PaperPreviewProps) {
                 {/* Tags Section */}
                 <div className="border-t border-border pt-4 mt-4 space-y-2">
                     <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-semibold text-sm">Tags</h4>
+                        <h4 className="font-semibold text-sm">{t("tags")}</h4>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-7 text-xs"><Plus className="h-2.5 w-2.5" /></Button>

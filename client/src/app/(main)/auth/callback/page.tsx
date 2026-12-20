@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { Info, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -30,6 +32,7 @@ async function attemptReferralAttribution(via_link: boolean) {
 }
 
 function CallbackContent() {
+	const t = useTranslations("authCallback");
 
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -57,7 +60,7 @@ function CallbackContent() {
 			router.push(returnTo);
 			return;
 		} else {
-			setError("Authentication failed. Please try again.");
+			setError(t("failedMessage"));
 			setTimeout(() => router.push('/login?error=authentication_error'), 2000);
 			return;
 		}
@@ -70,9 +73,9 @@ function CallbackContent() {
 					<div className="mx-auto mb-4 rounded-full bg-red-100 p-3 text-red-600">
 						<Info className="h-6 w-6" />
 					</div>
-					<h2 className="text-xl font-medium">Authentication Failed</h2>
+					<h2 className="text-xl font-medium">{t("failedTitle")}</h2>
 					<p className="text-muted-foreground">{error}</p>
-					<p className="mt-4 text-sm text-muted-foreground">Redirecting to login page...</p>
+					<p className="mt-4 text-sm text-muted-foreground">{t("redirecting")}</p>
 				</div>
 			</div>
 		);
@@ -83,9 +86,9 @@ function CallbackContent() {
 			<div className="flex flex-col items-center justify-start min-h-[calc(100vh-64px)] p-4 md:pt-16">
 				<div className="container mx-auto flex flex-col items-center justify-start">
 					<div className="w-full md:max-w-1/2">
-						<h2 className="text-2xl font-bold text-center mb-4">Welcome to Open Paper</h2>
-						<p className="text-muted-foreground mb-8 text-left">We want to make it 10x easier for you to read over large sets of documents, without sacrificing quality.</p>
-						<p className="text-muted-foreground mb-8 text-left">A couple of questions below will help us craft a better experience for you.</p>
+						<h2 className="text-2xl font-bold text-center mb-4">{t("welcomeTitle")}</h2>
+						<p className="text-muted-foreground mb-8 text-left">{t("welcomeLine1")}</p>
+						<p className="text-muted-foreground mb-8 text-left">{t("welcomeLine2")}</p>
 						<OPOnboarding />
 					</div>
 				</div>
@@ -99,14 +102,21 @@ function CallbackContent() {
 				<div className="h-full flex flex-col items-center justify-center py-8 space-y-6">
 					<Loader2 className="h-12 w-12 animate-spin text-primary" />
 				</div>
-				<h2 className="text-xl font-medium">Completing sign in...</h2>
-				<p className="text-muted-foreground">Please wait while we finish authenticating your account.</p>
+				<h2 className="text-xl font-medium">{t("signingIn")}</h2>
+				<p className="text-muted-foreground">{t("signingInProgress")}</p>
 			</div>
 		</div>
 	);
 }
 
 export default function AuthCallback() {
+	return (
+		<AuthCallbackInner />
+	);
+}
+
+function AuthCallbackInner() {
+	const t = useTranslations("authCallback");
 	return (
 		<Suspense
 			fallback={
@@ -115,7 +125,7 @@ export default function AuthCallback() {
 						<div className="h-full flex flex-col items-center justify-center py-8 space-y-6">
 							<Loader2 className="h-12 w-12 animate-spin text-primary" />
 						</div>
-						<h2 className="text-xl font-medium">Loading...</h2>
+						<h2 className="text-xl font-medium">{t("loading")}</h2>
 					</div>
 				</div>
 			}

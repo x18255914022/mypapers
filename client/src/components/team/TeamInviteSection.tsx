@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,7 +20,8 @@ interface TeamInviteSectionProps {
 const parseEmails = (text: string) =>
     Array.from(new Set(text.split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean)));
 
-export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }: TeamInviteSectionProps) {
+export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }: TeamInviteSectionProps) {
+    const t = useTranslations("teamInvite");
     const [emailText, setEmailText] = useState("");
     const [sending, setSending] = useState(false);
     const [retracting, setRetracting] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
                     body: JSON.stringify({ emails }),
                 });
             if (result.invited.length > 0) {
-                toast.success(`Invited ${result.invited.length} ${result.invited.length === 1 ? "person" : "people"}.`);
+                toast.success(t("invitedToast", { count: result.invited.length }));
             }
             for (const failure of result.failed) {
                 toast.error(`${failure.email}: ${failure.error}`);
@@ -44,7 +46,7 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
             setEmailText(result.failed.map((f) => f.email).join("\n"));
             onChanged();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not send invitations.");
+            toast.error(error instanceof Error ? error.message : t("errSend"));
         } finally {
             setSending(false);
         }
@@ -56,7 +58,7 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
             await fetchFromApi(`/api/organization/${teamId}/invitations/${invitationId}`, { method: "DELETE" });
             onChanged();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Could not retract the invitation.");
+            toast.error(error instanceof Error ? error.message : t("errRetract"));
         } finally {
             setRetracting(null);
         }
@@ -65,19 +67,16 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
     return (
         <section className="space-y-4">
             <div className="space-y-1">
-                <h2 className="text-lg font-medium">Invite people</h2>
+                <h2 className="text-lg font-medium">{t("title")}</h2>
                 <p className="text-sm text-muted-foreground">
-                    Use the address each person signs in to Open Paper with. Only that address can accept.{" "}
-                    {seatsLeft > 0
-                        ? `${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left.`
-                        : "Every seat is taken. Add seats under Billing to invite more people."}
+                    {seatsLeft > 0 ? t("subheadingSeats", { count: seatsLeft, n: seatsLeft }) : t("subheadingFull")}
                 </p>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="invite-emails">Email addresses</Label>
+                <Label htmlFor="invite-emails">{t("emailsLabel")}</Label>
                 <Textarea
                     id="invite-emails"
-                    placeholder={"student@university.edu\npostdoc@university.edu"}
+                    placeholder={t("emailsPlaceholder")}
                     value={emailText}
                     onChange={(e) => setEmailText(e.target.value)}
                     rows={3}
@@ -85,12 +84,12 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
             </div>
             <Button onClick={invite} disabled={sending || emails.length === 0 || seatsLeft === 0}>
                 {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {emails.length > 1 ? `Invite ${emails.length} people` : "Invite"}
+                {emails.length > 1 ? t("inviteMany", { count: emails.length }) : t("invite")}
             </Button>
 
             {invitations.length > 0 && (
                 <div className="space-y-2">
-                    <h3 className="text-sm font-medium">Pending</h3>
+                    <h3 className="text-sm font-medium">{t("pending")}</h3>
                     <ul className="divide-y rounded-lg border">
                         {invitations.map((invitation) => (
                             <li key={invitation.id} className="flex items-center justify-between px-4 py-2 text-sm">
@@ -100,7 +99,7 @@ export function TeamInviteSection({ teamId, invitations, seatsLeft, onChanged }:
                                     size="sm"
                                     disabled={retracting === invitation.id}
                                     onClick={() => retract(invitation.id)}
-                                    aria-label={`Retract invitation for ${invitation.email}`}
+                                    aria-label={t("retractAria", { email: invitation.email })}
                                 >
                                     <X className="h-4 w-4" />
                                 </Button>

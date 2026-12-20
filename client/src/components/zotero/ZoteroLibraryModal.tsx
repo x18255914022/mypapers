@@ -22,21 +22,22 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowUpDown, Calendar, Folder, ListFilter, Search, Tag } from "lucide-react";
-import { Dispatch, SetStateAction, useMemo, useState } from "react";
+import { Dispatch, SetStateAction, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { SortBy, ZoteroLibraryItem } from "./types";
 
-const ITEM_TYPE_LABELS: Record<ZoteroLibraryItem["item_type"], string> = {
-	journalArticle: "Journal",
-	conferencePaper: "Conference",
-	preprint: "Preprint",
+const ITEM_TYPE_KEYS: Record<ZoteroLibraryItem["item_type"], string> = {
+	journalArticle: "typeJournal",
+	conferencePaper: "typeConference",
+	preprint: "typePreprint",
 };
 
-const SORT_LABELS: Record<SortBy, string> = {
-	dateModified: "Date modified",
-	datePublished: "Date published",
-	dateAdded: "Date added",
-	title: "Title",
-	author: "Author",
+const SORT_KEYS: Record<SortBy, string> = {
+	dateModified: "sortDateModified",
+	datePublished: "sortDatePublished",
+	dateAdded: "sortDateAdded",
+	title: "sortTitle",
+	author: "sortAuthor",
 };
 
 // Descending date compare with empty values sorted last.
@@ -65,7 +66,8 @@ export function ZoteroLibraryModal({
 	selectedKeys: Set<string>;
 	onSelectionChange: (keys: Set<string>) => void;
 	onImport: (keys: string[]) => void;
-}) {
+}) {
+	const t = useTranslations("zoteroLibrary");
 	const [sortBy, setSortBy] = useState<SortBy>("dateModified");
 	const [filterTypes, setFilterTypes] = useState<Set<string>>(
 		new Set(["journalArticle", "conferencePaper", "preprint"])
@@ -189,11 +191,11 @@ export function ZoteroLibraryModal({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-3xl">
 				<DialogHeader>
-					<DialogTitle>Select papers to import</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 				</DialogHeader>
 
 				{loading ? (
-					<div className="space-y-2" aria-busy="true" aria-label="Loading library">
+					<div className="space-y-2" aria-busy="true" aria-label={t("loadingAria")}>
 						{/* Mirror the loaded layout: count line, search, toolbar, list. */}
 						<Skeleton className="h-4 w-48" />
 						<Skeleton className="h-8 w-full" />
@@ -221,23 +223,19 @@ export function ZoteroLibraryModal({
 					</div>
 				) : items.length === 0 ? (
 					<div className="text-sm text-muted-foreground py-6 text-center space-y-2">
-						<p>No importable papers found in your Zotero library.</p>
-						<p>
-							If your papers are in the Zotero desktop app, remember to sync your local library with your web library.
-						</p>
+						<p>{t("emptyTitle")}</p>
+						<p>{t("emptyHint")}</p>
 					</div>
 				) : (
 					<>
 					<div className="space-y-2">
 						<p className="text-xs text-muted-foreground">
-							{importable.length} paper{importable.length === 1 ? "" : "s"} available
-							{" · "}
-							{slotsRemaining} slot{slotsRemaining === 1 ? "" : "s"} remaining
+							{t("availableLine", { count: importable.length, slots: slotsRemaining })}
 						</p>
 						<div className="relative">
 							<Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
 							<Input
-								placeholder="Search by title or author…"
+								placeholder={t("searchPlaceholder")}
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								className="pl-7 h-8 text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -248,14 +246,14 @@ export function ZoteroLibraryModal({
 									<DropdownMenuTrigger asChild>
 										<Button variant="outline" size="sm" className="h-7 text-xs gap-1">
 											<ArrowUpDown className="h-3 w-3" />
-											{SORT_LABELS[sortBy]}
+											{t(SORT_KEYS[sortBy])}
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="start">
 										<DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as SortBy)}>
-											{(Object.keys(SORT_LABELS) as SortBy[]).map((key) => (
+											{(Object.keys(SORT_KEYS) as SortBy[]).map((key) => (
 												<DropdownMenuRadioItem key={key} value={key}>
-													{SORT_LABELS[key]}
+													{t(SORT_KEYS[key])}
 												</DropdownMenuRadioItem>
 											))}
 										</DropdownMenuRadioGroup>
@@ -267,8 +265,8 @@ export function ZoteroLibraryModal({
 										<Button variant="outline" size="sm" className="h-7 text-xs gap-1">
 											<ListFilter className="h-3 w-3" />
 											{filterTypes.size === 3
-												? "All types"
-												: `${filterTypes.size} type${filterTypes.size !== 1 ? "s" : ""}`}
+												? t("allTypes")
+												: t("typesCount", { count: filterTypes.size })}
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="start">
@@ -278,7 +276,7 @@ export function ZoteroLibraryModal({
 												checked={filterTypes.has(type)}
 												onCheckedChange={(checked) => toggleFilterType(type, !!checked)}
 											>
-												{ITEM_TYPE_LABELS[type]}
+												{t(ITEM_TYPE_KEYS[type])}
 											</DropdownMenuCheckboxItem>
 										))}
 									</DropdownMenuContent>
@@ -290,8 +288,8 @@ export function ZoteroLibraryModal({
 											<Button variant="outline" size="sm" className="h-7 text-xs gap-1">
 												<Folder className="h-3 w-3" />
 												{filterCollections.size === 0
-													? "All collections"
-													: `${filterCollections.size} collection${filterCollections.size !== 1 ? "s" : ""}`}
+													? t("allCollections")
+													: t("collectionsCount", { count: filterCollections.size })}
 											</Button>
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
@@ -314,8 +312,8 @@ export function ZoteroLibraryModal({
 											<Button variant="outline" size="sm" className="h-7 text-xs gap-1">
 												<Tag className="h-3 w-3" />
 												{filterTags.size === 0
-													? "All tags"
-													: `${filterTags.size} tag${filterTags.size !== 1 ? "s" : ""}`}
+													? t("allTags")
+													: t("tagsCount", { count: filterTags.size })}
 											</Button>
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
@@ -338,8 +336,8 @@ export function ZoteroLibraryModal({
 											<Button variant="outline" size="sm" className="h-7 text-xs gap-1">
 												<Calendar className="h-3 w-3" />
 												{filterYears.size === 0
-													? "Any year"
-													: `${filterYears.size} year${filterYears.size !== 1 ? "s" : ""}`}
+													? t("anyYear")
+													: t("yearsCount", { count: filterYears.size })}
 											</Button>
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
@@ -362,7 +360,7 @@ export function ZoteroLibraryModal({
 										onCheckedChange={(c) => setOnlyImportable(!!c)}
 										className="h-3.5 w-3.5"
 									/>
-									Only importable
+									{t("onlyImportable")}
 								</label>
 
 								<div className="flex gap-3 text-xs text-muted-foreground ml-auto">
@@ -372,14 +370,14 @@ export function ZoteroLibraryModal({
 										onClick={selectAll}
 										disabled={importable.length === 0}
 									>
-										Select all
+										{t("selectAll")}
 									</button>
 									<button
 										type="button"
 										className="underline underline-offset-2 hover:text-foreground transition-colors whitespace-nowrap"
 										onClick={deselectAll}
 									>
-										Deselect all
+										{t("deselectAll")}
 									</button>
 								</div>
 							</div>
@@ -389,7 +387,7 @@ export function ZoteroLibraryModal({
 							<ul className="divide-y">
 								{displayItems.length === 0 && (
 									<li className="px-4 py-8 text-center text-sm text-muted-foreground">
-										No papers match your search or filters.
+										{t("noMatches")}
 									</li>
 								)}
 								{displayItems.map((item) => {
@@ -416,11 +414,11 @@ export function ZoteroLibraryModal({
 													htmlFor={item.zotero_item_key}
 													className={`text-sm font-medium leading-snug block ${unselectable ? "cursor-default" : "cursor-pointer"}`}
 												>
-													{item.title || "(Untitled)"}
+													{item.title || t("untitled")}
 												</label>
 												<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
 													<Badge variant={item.item_type === "journalArticle" ? "default" : item.item_type === "conferencePaper" ? "secondary" : "outline"} className="text-xs px-1.5 py-0">
-														{ITEM_TYPE_LABELS[item.item_type]}
+														{t(ITEM_TYPE_KEYS[item.item_type])}
 													</Badge>
 													{item.date && <span>{item.date.slice(0, 4)}</span>}
 													{item.venue && (
@@ -429,22 +427,22 @@ export function ZoteroLibraryModal({
 													{item.authors.length > 0 && (
 														<span className="truncate max-w-[260px]">
 															{item.authors.slice(0, 3).join(", ")}
-															{item.authors.length > 3 ? " et al." : ""}
+															{item.authors.length > 3 ? t("etAl") : ""}
 														</span>
 													)}
 													{item.already_imported && (
 														<Badge variant="outline" className="text-xs px-1.5 py-0 text-green-600 border-green-300">
-															Imported
+															{t("imported")}
 														</Badge>
 													)}
 													{noPdf && (
 														<Badge variant="outline" className="text-xs px-1.5 py-0 text-amber-600 border-amber-300">
-															No PDF attachment
+															{t("noPdf")}
 														</Badge>
 													)}
 													{noMetadata && (
 														<Badge variant="outline" className="text-xs px-1.5 py-0 text-amber-600 border-amber-300">
-															Missing metadata
+															{t("missingMetadata")}
 														</Badge>
 													)}
 												</div>
@@ -460,22 +458,22 @@ export function ZoteroLibraryModal({
 				<DialogFooter className="flex-col sm:flex-row items-center gap-2">
 					{!loading && overLimit && (
 						<p className="text-xs text-destructive flex-1">
-							Selection exceeds your remaining {remainingSlots} slot{remainingSlots === 1 ? "" : "s"}.
+							{t("overLimit", { count: remainingSlots })}
 						</p>
 					)}
 					{!loading && !overLimit && selectedCount > 0 && (
 						<p className="text-xs text-muted-foreground flex-1">
-							{selectedCount} paper{selectedCount === 1 ? "" : "s"} selected
+							{t("selectedCount", { count: selectedCount })}
 						</p>
 					)}
 					<Button variant="outline" onClick={() => onOpenChange(false)}>
-						Cancel
+						{t("cancel")}
 					</Button>
 					<Button
 						disabled={selectedCount === 0 || overLimit || loading}
 						onClick={() => onImport(Array.from(selectedKeys))}
 					>
-						Import selected ({selectedCount})
+						{t("importSelected", { count: selectedCount })}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -30,6 +30,7 @@ import {
 import { getStatusIcon, PaperStatus } from "@/components/utils/PdfStatus";
 import { HighlightColor } from "@/lib/schema";
 import { HIGHLIGHT_COLOR_SWATCHES } from "@/components/pdf-viewer/highlightColors";
+import { useTranslations } from "next-intl";
 
 interface PdfToolbarProps {
 	// Page navigation
@@ -108,6 +109,7 @@ export function PdfToolbar({
 	isReadMode = false,
 	onToggleReadMode,
 }: PdfToolbarProps) {
+	const t = useTranslations('pdfToolbar');
 	const currentColorConfig =
 		HIGHLIGHT_COLOR_SWATCHES.find((c) => c.color === highlightColor) || HIGHLIGHT_COLOR_SWATCHES[2];
 	return (
@@ -149,7 +151,7 @@ export function PdfToolbar({
 							<Input
 								ref={searchInputRef}
 								type="text"
-								placeholder="Search..."
+								placeholder={t("search")}
 								value={searchText}
 								onChange={handleSearchChange}
 								className="h-8 w-40 pl-7 pr-7 text-xs"
@@ -182,7 +184,7 @@ export function PdfToolbar({
 									size="sm"
 									className="h-7 w-7 p-0"
 									onClick={goToPreviousMatch}
-									title="Previous match"
+									title={t("previousMatch")}
 								>
 									<ChevronUp size={14} />
 								</Button>
@@ -192,7 +194,7 @@ export function PdfToolbar({
 									size="sm"
 									className="h-7 w-7 p-0"
 									onClick={goToNextMatch}
-									title="Next match"
+									title={t("nextMatch")}
 								>
 									<ChevronDown size={14} />
 								</Button>
@@ -212,7 +214,7 @@ export function PdfToolbar({
 						size="sm"
 						variant="ghost"
 						className="h-8 w-8 p-0"
-						title="Search (Cmd+F)"
+						title={t("searchShortcut")}
 					>
 						<Search size={16} />
 					</Button>
@@ -230,7 +232,7 @@ export function PdfToolbar({
 							size="sm"
 							variant="ghost"
 							className="h-7 px-2 gap-1.5"
-							title="Highlight color"
+							title={t("highlightColor")}
 						>
 							<Highlighter size={16} />
 							<div className={`w-3.5 h-3.5 rounded-sm ${currentColorConfig.bg}`} />
@@ -265,14 +267,10 @@ export function PdfToolbar({
 						}`}
 						onClick={onToggleAnnotationCards}
 						title={
-							showAnnotationCards
-								? "Hide inline annotations"
-								: "Show inline annotations"
+							showAnnotationCards ? t("hideAnnotations") : t("showAnnotations")
 						}
 						aria-label={
-							showAnnotationCards
-								? "Hide inline annotations"
-								: "Show inline annotations"
+							showAnnotationCards ? t("hideAnnotations") : t("showAnnotations")
 						}
 					>
 						{showAnnotationCards ? <ToggleRight className="size-5" /> : <ToggleLeft className="size-5" />}
@@ -314,21 +312,21 @@ export function PdfToolbar({
 						<DropdownMenuTrigger asChild>
 							<Button size="sm" variant="outline" className="h-8 px-2 gap-1">
 								{getStatusIcon(paperStatus)}
-								<span className="text-xs capitalize">{paperStatus}</span>
+								<span className="text-xs capitalize">{t(`status_${paperStatus}`)}</span>
 							</Button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
 							<DropdownMenuItem onClick={() => handleStatusChange("todo")}>
 								{getStatusIcon("todo")}
-								Todo
+								{t("status_todo")}
 							</DropdownMenuItem>
 							<DropdownMenuItem onClick={() => handleStatusChange("reading")}>
 								{getStatusIcon("reading")}
-								Reading
+								{t("status_reading")}
 							</DropdownMenuItem>
 							<DropdownMenuItem onClick={() => handleStatusChange("completed")}>
 								{getStatusIcon("completed")}
-								Completed
+								{t("status_completed")}
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -341,8 +339,8 @@ export function PdfToolbar({
 						variant="ghost"
 						className="h-8 w-8 p-0"
 						onClick={onToggleReadMode}
-						title={isReadMode ? "Exit focus mode" : "Focus mode"}
-						aria-label={isReadMode ? "Exit focus mode" : "Focus mode"}
+						title={isReadMode ? t("exitFocus") : t("focusMode")}
+						aria-label={isReadMode ? t("exitFocus") : t("focusMode")}
 					>
 						{isReadMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
 					</Button>
@@ -360,25 +358,25 @@ export function PdfToolbar({
 					<DropdownMenuContent align="end" className="min-w-40">
 						<DropdownMenuItem onClick={zoomIn}>
 							<ZoomIn size={14} className="mr-2" />
-							Zoom in
+							{t("zoomIn")}
 						</DropdownMenuItem>
 						<DropdownMenuItem onClick={zoomOut}>
 							<ZoomOut size={14} className="mr-2" />
-							Zoom out
+							{t("zoomOut")}
 						</DropdownMenuItem>
 						{paperStatus && (
 							<>
 								<DropdownMenuItem onClick={() => handleStatusChange("todo")}>
 									{getStatusIcon("todo")}
-									Todo
+									{t("status_todo")}
 								</DropdownMenuItem>
 								<DropdownMenuItem onClick={() => handleStatusChange("reading")}>
 									{getStatusIcon("reading")}
-									Reading
+									{t("status_reading")}
 								</DropdownMenuItem>
 								<DropdownMenuItem onClick={() => handleStatusChange("completed")}>
 									{getStatusIcon("completed")}
-									Completed
+									{t("status_completed")}
 								</DropdownMenuItem>
 							</>
 						)}

@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,7 @@ import { toast } from "sonner";
 import { TeamCheckoutSheet } from "./TeamCheckoutSheet";
 import { formatPrice, perSeatMonthly, TeamInterval, TeamPricing, teamPriceTotal } from "./teamPricing";
 
-const STEPS = ["Name", "People", "Review"] as const;
+const STEPS = ['name', 'people', 'review'] as const;
 type Step = 0 | 1 | 2;
 
 // Loose on purpose: the server validates, this only catches obvious typos.
@@ -32,7 +33,8 @@ interface TeamSetupWizardProps {
     onCancel?: () => void;
 }
 
-export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [], paysPersonally = false, onCancel }: TeamSetupWizardProps) {
+export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [], paysPersonally = false, onCancel }: TeamSetupWizardProps) {
+    const t = useTranslations("teamWizard");
     const [step, setStep] = useState<Step>(existingTeam ? 1 : 0);
     const [team, setTeam] = useState<Team | null>(existingTeam ?? null);
     const [name, setName] = useState(existingTeam?.name ?? "");
@@ -62,7 +64,7 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
             try {
                 await fetchFromApi(`/api/organization/${team.id}/invitations/${invitation.id}`, { method: "DELETE" });
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Could not remove them.");
+                toast.error(error instanceof Error ? error.message : t("errRemovePerson"));
                 return;
             }
             setSaved((current) => current.filter((i) => i.id !== invitation.id));
@@ -98,7 +100,7 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
             }
             setCheckoutOpen(true);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+            toast.error(error instanceof Error ? error.message : t("errGeneric"));
         } finally {
             setSubmitting(false);
         }
@@ -119,7 +121,7 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                         >
                             {index < step ? <Check className="h-3.5 w-3.5" /> : index + 1}
                         </span>
-                        <span className={cn(index === step ? "font-medium" : "text-muted-foreground")}>{label}</span>
+                        <span className={cn(index === step ? "font-medium" : "text-muted-foreground")}>{t(`step${label.charAt(0).toUpperCase()}${label.slice(1)}`)}</span>
                         {index < STEPS.length - 1 && <span className="w-6 h-px bg-border" />}
                     </li>
                 ))}
@@ -134,14 +136,14 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                     }}
                 >
                     <div className="space-y-2">
-                        <h2 className="text-xl font-semibold">What&apos;s your team called?</h2>
-                        <p className="text-sm text-muted-foreground">Usually your lab or group. Members see this name on their invite.</p>
+                        <h2 className="text-xl font-semibold">{t("nameHeading")}</h2>
+                        <p className="text-sm text-muted-foreground">{t("nameSubheading")}</p>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="team-name">Team name</Label>
+                        <Label htmlFor="team-name">{t("teamNameLabel")}</Label>
                         <Input
                             id="team-name"
-                            placeholder="e.g., Energy Controls Lab"
+                            placeholder={t("teamNamePlaceholder")}
                             value={name}
                             maxLength={120}
                             autoFocus
@@ -149,8 +151,8 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                         />
                     </div>
                     <div className="flex gap-2">
-                        <Button type="submit" disabled={!name.trim()}>Continue</Button>
-                        {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>}
+                        <Button type="submit" disabled={!name.trim()}>{t("continue")}</Button>
+                        {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>{t("cancel")}</Button>}
                     </div>
                 </form>
             )}
@@ -158,17 +160,16 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
             {step === 1 && (
                 <div className="space-y-6">
                     <div className="space-y-2">
-                        <h2 className="text-xl font-semibold">Who&apos;s on {name.trim() || "your team"}?</h2>
+                        <h2 className="text-xl font-semibold">{t("peopleHeading", { name: name.trim() || t("peopleHeadingDefault") })}</h2>
                         <p className="text-sm text-muted-foreground">
-                            Add the address each person signs in to Open Paper with; only that address can accept.
-                            Nobody gets an email until you&apos;ve paid.
+                            {t("peopleSubheading")}
                         </p>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="team-people">Email addresses</Label>
+                        <Label htmlFor="team-people">{t("emailsLabel")}</Label>
                         <Textarea
                             id="team-people"
-                            placeholder={"Paste a list, one per line or comma-separated\nstudent@university.edu"}
+                            placeholder={t("emailsPlaceholder")}
                             value={draft}
                             rows={3}
                             onChange={(e) => setDraft(e.target.value)}
@@ -183,7 +184,7 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                     </div>
 
                     <ul className="flex flex-wrap gap-2">
-                        <li className="rounded-full bg-muted px-3 py-1 text-sm">You</li>
+                        <li className="rounded-full bg-muted px-3 py-1 text-sm">{t("youChip")}</li>
                         {people.map((email) => (
                             <li
                                 key={email}
@@ -196,7 +197,7 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                                 <button
                                     type="button"
                                     onClick={() => removePerson(email)}
-                                    aria-label={`Remove ${email}`}
+                                    aria-label={t("removePersonAria", { email })}
                                     className="text-muted-foreground hover:text-foreground"
                                 >
                                     <X className="h-3.5 w-3.5" />
@@ -205,27 +206,27 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                         ))}
                     </ul>
                     {invalid.length > 0 && (
-                        <p className="text-sm text-destructive">Fix or remove the highlighted {invalid.length === 1 ? "address" : "addresses"}.</p>
+                        <p className="text-sm text-destructive">{t("invalidEmails", { count: invalid.length })}</p>
                     )}
 
                     <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                         <div>
-                            <p className="text-sm font-medium">Spare seats</p>
-                            <p className="text-sm text-muted-foreground">For people joining later in the year. You can also add seats any time.</p>
+                            <p className="text-sm font-medium">{t("spareSeats")}</p>
+                            <p className="text-sm text-muted-foreground">{t("spareSeatsHint")}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                            <Button size="icon" variant="outline" className="h-8 w-8" aria-label="Fewer spare seats" disabled={spareSeats === 0} onClick={() => setSpareSeats((n) => n - 1)}>
+                            <Button size="icon" variant="outline" className="h-8 w-8" aria-label={t("fewerSeats")} disabled={spareSeats === 0} onClick={() => setSpareSeats((n) => n - 1)}>
                                 <Minus className="h-4 w-4" />
                             </Button>
                             <span className="w-6 text-center tabular-nums">{spareSeats}</span>
-                            <Button size="icon" variant="outline" className="h-8 w-8" aria-label="More spare seats" onClick={() => setSpareSeats((n) => n + 1)}>
+                            <Button size="icon" variant="outline" className="h-8 w-8" aria-label={t("moreSeats")} onClick={() => setSpareSeats((n) => n + 1)}>
                                 <Plus className="h-4 w-4" />
                             </Button>
                         </div>
                     </div>
 
                     <div className="flex gap-2">
-                        {!existingTeam && <Button variant="ghost" onClick={() => setStep(0)}>Back</Button>}
+                        {!existingTeam && <Button variant="ghost" onClick={() => setStep(0)}>{t("back")}</Button>}
                         <Button
                             disabled={invalid.length > 0}
                             onClick={() => {
@@ -239,8 +240,8 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                             }}
                         >
                             {people.length + parseEmails(draft).length === 0
-                                ? "Continue with just me"
-                                : `Continue with ${seats + parseEmails(draft).filter((e) => !people.includes(e)).length} seats`}
+                                ? t("continueWithMe")
+                                : t("continueWithSeats", { count: seats + parseEmails(draft).filter((e) => !people.includes(e)).length })}
                         </Button>
                     </div>
                 </div>
@@ -249,12 +250,11 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
             {step === 2 && (
                 <div className="space-y-6">
                     <div className="space-y-2">
-                        <h2 className="text-xl font-semibold">Review and pay</h2>
-                        <p className="text-sm text-muted-foreground">Invitations go out as soon as payment goes through.</p>
+                        <h2 className="text-xl font-semibold">{t("reviewHeading")}</h2>
+                        <p className="text-sm text-muted-foreground">{t("reviewSubheading")}</p>
                         {paysPersonally && (
                             <p className="text-sm text-muted-foreground">
-                                Your seat replaces the Researcher plan you pay for yourself. Once the team is paid,
-                                we&apos;ll offer to cancel it so you don&apos;t pay twice.
+                                {t("paysPersonallyNote")}
                             </p>
                         )}
                     </div>
@@ -271,14 +271,14 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
                                         interval === option ? "border-primary ring-1 ring-primary" : "hover:bg-accent",
                                     )}
                                 >
-                                    <p className="font-medium">{option === "year" ? "Yearly" : "Monthly"}</p>
+                                    <p className="font-medium">{option === "year" ? t("yearly") : t("monthly")}</p>
                                     <p className="text-2xl font-semibold tabular-nums mt-1">
                                         {formatPrice(teamPriceTotal(pricing, seats, option))}
-                                        <span className="text-sm font-normal text-muted-foreground"> / {option}</span>
+                                        <span className="text-sm font-normal text-muted-foreground">{t("perMonthSuffix", { interval: option })}</span>
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        {formatPrice(Math.round(perSeatMonthly(pricing, option) * 100) / 100)} per person a month
-                                        {option === "year" && " · two months free"}
+                                        {t("perPersonMonth", { price: formatPrice(Math.round(perSeatMonthly(pricing, option) * 100) / 100) })}
+                                        {option === "year" && t("twoMonthsFree")}
                                     </p>
                                 </button>
                             ))}
@@ -289,22 +289,26 @@ export function TeamSetupWizard({ pricing, existingTeam, existingInvitations = [
 
                     <dl className="rounded-lg border divide-y text-sm">
                         <div className="flex justify-between p-3">
-                            <dt className="text-muted-foreground">Team</dt>
+                            <dt className="text-muted-foreground">{t("teamRow")}</dt>
                             <dd className="font-medium">{name.trim()}</dd>
                         </div>
                         <div className="flex justify-between p-3">
-                            <dt className="text-muted-foreground">Seats</dt>
+                            <dt className="text-muted-foreground">{t("seatsRow")}</dt>
                             <dd className="font-medium">
-                                {seats} (you{people.length > 0 && ` + ${people.length} invited`}{spareSeats > 0 && ` + ${spareSeats} spare`})
+                                {t("seatsValue", {
+                                    count: seats,
+                                    invited: people.length > 0 ? t("seatsInvited", { count: people.length }) : "",
+                                    spare: spareSeats > 0 ? t("seatsSpare", { count: spareSeats }) : "",
+                                })}
                             </dd>
                         </div>
                     </dl>
 
                     <div className="flex gap-2">
-                        <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
+                        <Button variant="ghost" onClick={() => setStep(1)}>{t("back")}</Button>
                         <Button disabled={!pricing || submitting} onClick={continueToPayment}>
                             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Continue to payment
+                            {t("continueToPayment")}
                         </Button>
                     </div>
 
